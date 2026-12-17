@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Local databases
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+backend/data/
+
+# Frontend
+node_modules/
+dist/
+
+# Editors
+.vscode/
+.idea/
+
+# AWS
+.aws/
+.aws-sam/
+
+# OS
+.DS_Store
+Thumbs.db
