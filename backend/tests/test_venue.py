@@ -1,9 +1,7 @@
 from fastapi.testclient import TestClient
-from sqlalchemy import text
 
-from app.core.database import engine, init_db
+from app.core.database import init_db
 from app.main import app
-from app.models.wedding import VenueTable, WeddingEvent
 
 
 def _create_event(client: TestClient, name: str = "Test Wedding") -> str:

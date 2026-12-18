@@ -1,16 +1,19 @@
 from datetime import date
+
 from sqlalchemy.orm import Session
 
 from app.core.exceptions import DomainError
 from app.models.wedding import WeddingEvent
 from app.repositories.wedding_repository import (
+    bump_event_version,
     create_event,
     get_event,
+    get_event_summary,
     list_events,
     update_event,
-    bump_event_version,
 )
-from app.schemas.event import EventCreate, EventUpdate, WeddingEvent as WeddingEventSchema
+from app.schemas.event import EventCreate, EventSummary, EventUpdate
+from app.schemas.event import WeddingEvent as WeddingEventSchema
 
 
 def _validate_name(name: str) -> str:
@@ -89,3 +92,15 @@ def bump_event_version_service(db: Session, event_id: str) -> int:
     new_version = bump_event_version(db, event_id)
     db.commit()
     return new_version
+
+
+def get_event_summary_service(db: Session, event_id: str) -> EventSummary:
+    event = get_event(db, event_id)
+    if not event:
+        raise DomainError("Event not found", 404)
+
+    summary_data = get_event_summary(db, event_id)
+    if summary_data is None:
+        raise DomainError("Event not found", 404)
+
+    return EventSummary(**summary_data)

@@ -1,4 +1,4 @@
-from sqlalchemy import text
+from sqlalchemy import func, text
 from sqlalchemy.orm import Session
 
 from app.models.wedding import FamilyGroup, Guest, VenueTable, WeddingEvent
@@ -135,7 +135,6 @@ def guest_exists_in_constraints(db: Session, guest_id: str) -> bool:
     Check if a guest is referenced by any constraint in the same event.
     Uses JSON_EXTRACT to properly check array membership in SQLite.
     """
-    from app.models.wedding import Constraint
     # Query constraints and check if guest_id exists in the guest_ids JSON array
     # Using json_each for proper array membership testing
     from sqlalchemy import text
@@ -237,8 +236,56 @@ def replace_venue_tables(db: Session, event_id: str, tables_data: list[dict]) ->
             result_tables.append(created)
 
     # Delete tables not in the new list
-    for existing_id, existing_table in existing_tables.items():
+    for existing_id in existing_tables:
         if existing_id not in new_table_ids:
             delete_venue_table(db, existing_id)
 
     return result_tables
+
+
+# Dashboard Summary operations
+def get_event_summary(db: Session, event_id: str) -> dict | None:
+    """Get dashboard summary for an event. Returns None if event not found."""
+    event = get_event(db, event_id)
+    if not event:
+        return None
+
+    # Count guests by RSVP status
+    rsvp_counts = db.query(
+        Guest.rsvp_status,
+        func.count(Guest.guest_id)
+    ).filter(Guest.event_id == event_id).group_by(Guest.rsvp_status).all()
+
+    confirmed = 0
+    pending = 0
+    declined = 0
+    for status, count in rsvp_counts:
+        if status == "confirmed":
+            confirmed = count
+        elif status == "pending":
+            pending = count
+        elif status == "declined":
+            declined = count
+
+    total_guests = confirmed + pending + declined
+
+    # Count tables and calculate seating capacity
+    tables = list_venue_tables(db, event_id)
+    table_count = len(tables)
+    
+    available_seats = sum(t.capacity for t in tables if t.available)
+    warm_seats = sum(t.capacity for t in tables if t.available and t.zone == "warm")
+    wheelchair_spaces = sum(t.wheelchair_spaces for t in tables if t.available)
+
+    return {
+        "event_id": event.event_id,
+        "version": event.version,
+        "total_guests": total_guests,
+        "confirmed_guests": confirmed,
+        "pending_guests": pending,
+        "declined_guests": declined,
+        "table_count": table_count,
+        "available_seats": available_seats,
+        "warm_seats": warm_seats,
+        "wheelchair_spaces": wheelchair_spaces,
+    }

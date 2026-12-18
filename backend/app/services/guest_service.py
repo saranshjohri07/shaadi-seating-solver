@@ -1,5 +1,7 @@
 import csv
 import io
+
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app.core.exceptions import DomainError
@@ -19,20 +21,20 @@ from app.repositories.wedding_repository import (
     list_guests,
     update_guest,
 )
+from app.schemas.guest import FamilyGroup as FamilyGroupSchema
 from app.schemas.guest import (
-    FamilyGroup as FamilyGroupSchema,
     FamilyGroupCreate,
-    Guest as GuestSchema,
     GuestCreate,
-    GuestUpdate,
-    GuestRequirements,
-    GuestPreferences,
     GuestImportError,
     GuestImportResult,
+    GuestPreferences,
+    GuestRequirements,
+    GuestUpdate,
     RSVPStatus,
     WarmRequirement,
     Zone,
 )
+from app.schemas.guest import Guest as GuestSchema
 
 
 def _validate_name(name: str) -> str:
@@ -44,10 +46,7 @@ def _validate_name(name: str) -> str:
 
 def _validate_family_belongs_to_event(db: Session, family_group_id: str, event_id: str) -> FamilyGroup:
     family = get_family_group(db, family_group_id)
-    if not family:
-        raise DomainError("Family group not found", 404)
-    if family.event_id != event_id:
-        # Family exists but belongs to a different event - mismatched event-scoped resource
+    if not family or family.event_id != event_id:
         raise DomainError("Family group not found", 404)
     return family
 
@@ -215,9 +214,8 @@ def update_guest_service(db: Session, event_id: str, guest_id: str, data: GuestU
         _validate_name(update_data["name"])
         update_data["name"] = update_data["name"].strip()
 
-    if "family_group_id" in update_data:
-        if update_data["family_group_id"] is not None:
-            _validate_family_belongs_to_event(db, update_data["family_group_id"], event_id)
+    if "family_group_id" in update_data and update_data["family_group_id"] is not None:
+        _validate_family_belongs_to_event(db, update_data["family_group_id"], event_id)
 
     if "rsvp_status" in update_data:
         if update_data["rsvp_status"] not in [RSVPStatus.CONFIRMED, RSVPStatus.PENDING, RSVPStatus.DECLINED]:
@@ -247,10 +245,7 @@ def delete_guest_service(db: Session, event_id: str, guest_id: str) -> None:
         raise DomainError("Event not found", 404)
 
     guest = get_guest(db, guest_id)
-    if not guest:
-        raise DomainError("Guest not found", 404)
-
-    if guest.event_id != event_id:
+    if not guest or guest.event_id != event_id:
         raise DomainError("Guest not found", 404)
 
     # Check if guest is referenced by constraints
@@ -330,8 +325,8 @@ def import_guests_service(db: Session, event_id: str, file_content: bytes) -> Gu
     # Decode CSV content (handle UTF-8 with BOM)
     try:
         content = file_content.decode("utf-8-sig")  # utf-8-sig handles BOM automatically
-    except UnicodeDecodeError as e:
-        raise DomainError(f"Invalid file encoding: {e}", 422)
+    except UnicodeDecodeError:
+        raise DomainError("Invalid file encoding", 422)
 
     # Parse CSV
     reader = csv.DictReader(io.StringIO(content))
@@ -375,13 +370,13 @@ def import_guests_service(db: Session, event_id: str, file_content: bytes) -> Gu
         family_group_id = None
         if family_group_name:
             family = get_family_group_by_name(db, event_id, family_group_name)
-            if not family:
+            if family:
+                family_group_id = family.family_group_id
+            else:
                 row_errors.append(GuestImportError(
                     row=idx, field="family_group",
                     message=f"Family group '{family_group_name}' not found or ambiguous in this event"
                 ))
-            else:
-                family_group_id = family.family_group_id
 
         # Parse RSVP status
         rsvp_status = _parse_rsvp_status(row.get("rsvp_status"))
@@ -482,6 +477,6 @@ def import_guests_service(db: Session, event_id: str, file_content: bytes) -> Gu
             errors=[],
             event_version=new_version
         )
-    except Exception as e:
+    except SQLAlchemyError:
         db.rollback()
-        raise DomainError(f"Import failed: {e}", 422)
+        raise DomainError("Import failed due to server error", 500)

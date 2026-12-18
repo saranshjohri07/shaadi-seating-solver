@@ -1,10 +1,10 @@
 from sqlalchemy.orm import Session
 
 from app.core.exceptions import DomainError
-from app.models.wedding import VenueTable
 from app.repositories.wedding_repository import (
     bump_event_version,
     get_event,
+    get_venue_table,
     list_venue_tables,
     replace_venue_tables,
 )
@@ -77,7 +77,6 @@ def replace_venue_service(db: Session, event_id: str, tables_data: list[VenueTab
     for table in validated_tables:
         table_id = table.get("table_id")
         if table_id:
-            from app.repositories.wedding_repository import get_venue_table
             existing_table = get_venue_table(db, table_id)
             if existing_table and existing_table.event_id != event_id:
                 raise DomainError(f"Table ID {table_id} belongs to a different event", 404)
@@ -89,8 +88,8 @@ def replace_venue_service(db: Session, event_id: str, tables_data: list[VenueTab
     # Perform atomic replacement
     try:
         new_tables = replace_venue_tables(db, event_id, validated_tables)
-    except ValueError as e:
-        raise DomainError(str(e), 422)
+    except ValueError:
+        raise DomainError("Invalid table data", 422)
 
     # Determine if seating-relevant changes occurred
     # Seating-relevant: table count changed, capacity, zone, wheelchair_spaces, or availability changed
@@ -101,9 +100,10 @@ def replace_venue_service(db: Session, event_id: str, tables_data: list[VenueTab
     else:
         # Compare each table for seating-relevant changes
         current_by_id = {t.table_id: t for t in current_tables}
-        for new_table in new_tables:
-            old_table = current_by_id.get(new_table.table_id)
-            if old_table:
+        new_by_id = {t.table_id: t for t in new_tables}
+        for table_id, old_table in current_by_id.items():
+            new_table = new_by_id.get(table_id)
+            if new_table:
                 if (old_table.capacity != new_table.capacity or
                     old_table.zone != new_table.zone or
                     old_table.wheelchair_spaces != new_table.wheelchair_spaces or

@@ -1,9 +1,7 @@
-from datetime import date
 
 from fastapi.testclient import TestClient
-from sqlalchemy import text
 
-from app.core.database import engine, init_db
+from app.core.database import init_db
 from app.main import app
 from app.models.wedding import WeddingEvent
 
@@ -194,8 +192,8 @@ def test_version_defaults_to_one():
 
 def test_bump_event_version_atomic_increment():
     """Test that bump_event_version atomically increments version at DB level."""
-    from app.repositories.wedding_repository import bump_event_version
     from app.core.database import SessionLocal
+    from app.repositories.wedding_repository import bump_event_version
 
     init_db()
     with TestClient(app) as client:
@@ -234,8 +232,8 @@ def test_bump_event_version_atomic_increment():
 
 def test_bump_event_version_not_found():
     """Test that bump_event_version raises ValueError for nonexistent event."""
-    from app.repositories.wedding_repository import bump_event_version
     from app.core.database import SessionLocal
+    from app.repositories.wedding_repository import bump_event_version
 
     init_db()
     db = SessionLocal()
@@ -252,8 +250,8 @@ def test_bump_event_version_not_found():
 
 def test_bump_event_version_rollback_on_failure():
     """Test that version bump rolls back with transaction on failure."""
-    from app.repositories.wedding_repository import bump_event_version
     from app.core.database import SessionLocal
+    from app.repositories.wedding_repository import bump_event_version
 
     init_db()
     with TestClient(app) as client:
@@ -287,9 +285,9 @@ def test_update_event_no_op_no_version_bump():
 
         # No-op update - send empty object (PATCH with no fields)
         # Note: FastAPI may not allow empty PATCH body, so we test via service layer
-        from app.services.event_service import update_event_service
-        from app.schemas.event import EventUpdate
         from app.core.database import SessionLocal
+        from app.schemas.event import EventUpdate
+        from app.services.event_service import update_event_service
 
         db = SessionLocal()
         try:
