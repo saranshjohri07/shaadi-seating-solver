@@ -4,7 +4,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from app.api import events, guests, venue
+from app.api import constraints, events, guests, venue
 from app.core.config import settings
 from app.core.database import init_db
 from app.core.exceptions import DomainError
@@ -38,6 +38,10 @@ async def domain_error_handler(request: Request, exc: DomainError):
 app.include_router(events.router)
 app.include_router(guests.router)
 app.include_router(venue.router)
+app.include_router(events.router)
+app.include_router(guests.router)
+app.include_router(venue.router)
+app.include_router(constraints.router)
 
 
 @app.get("/api/health")
