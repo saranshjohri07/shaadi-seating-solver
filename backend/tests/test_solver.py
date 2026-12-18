@@ -1,16 +1,30 @@
-"""B2 tests: preprocessing, feasibility checks and the independent validator.
+"""B2 + B3 tests: preprocessing, feasibility, validator and the CP-SAT optimizer.
 
 Pure unit tests: no database, no FastAPI. Inputs are built in Python with the
 small helpers below so each test shows exactly the scenario it checks.
 """
 
+import math
+import os
+import random
+from collections import defaultdict
 from pathlib import Path
 
+import pytest
+from ortools.sat.python import cp_model
+
 from app.schemas.constraint import Constraint
-from app.schemas.guest import Guest
-from app.schemas.seating import OptimizationInput, SeatingAssignment
+from app.schemas.guest import Guest, RSVPStatus
+from app.schemas.seating import (
+    OptimizationInput,
+    SeatingAssignment,
+    SolverStatus,
+    ValidationReport,
+)
 from app.schemas.venue import VenueTable
+from app.solver import optimizer
 from app.solver.feasibility import check_feasibility
+from app.solver.optimizer import SolverOptions, default_options, optimize_seating
 from app.solver.preprocessing import build_problem
 from app.solver.validator import validate_assignments
 
@@ -474,3 +488,305 @@ def test_feasibility_surfaces_structural_errors_as_blockers():
     report = check_feasibility(data)
     assert not report.ready
     assert any("Duplicate guest ID" in b for b in report.blockers)
+
+
+# ------------------------------------------------------- optimizer (B3, hard rules)
+
+FAST = SolverOptions(time_limit_seconds=10, num_workers=2, random_seed=1)
+
+
+def assert_publishable(data, result):
+    """A usable plan: right status, validated twice, every confirmed guest once."""
+    assert result.solver_status in (SolverStatus.OPTIMAL, SolverStatus.FEASIBLE)
+    assert result.validation_report.valid, result.validation_report.violations
+    independent = validate_assignments(data, result.assignments)
+    assert independent.valid, independent.violations
+    confirmed = sorted(
+        g.guest_id for g in data.guests if g.rsvp_status == RSVPStatus.CONFIRMED
+    )
+    assert sorted(a.guest_id for a in result.assignments) == confirmed
+
+
+def assert_no_plan(result, status):
+    """A negative outcome never carries a plan or a score."""
+    assert result.solver_status == status
+    assert result.assignments == []
+    assert result.preference_score is None
+    assert not result.validation_report.valid
+    assert result.diagnostics
+
+
+def test_optimizer_solves_small_wedding_to_the_forced_plan():
+    data = small_wedding()
+    result = optimize_seating(data, FAST)
+    assert_publishable(data, result)
+    plan = {a.guest_id: a.table_id for a in result.assignments}
+    assert plan == GOOD_PLAN  # the only valid arrangement
+    assert result.preference_score is None  # no soft objective yet (B3 stage 3)
+    assert result.moved_guest_count == 0
+    assert result.runtime_seconds > 0
+
+
+def test_optimizer_empty_event_gives_empty_plan():
+    result = optimize_seating(make_input([], [table("T1", 2)]), FAST)
+    assert result.solver_status == SolverStatus.OPTIMAL
+    assert result.assignments == []
+    assert result.validation_report.valid
+    assert result.preference_score is None
+
+
+def test_optimizer_seats_only_confirmed_guests():
+    data = make_input(
+        [guest("A"), guest("P", rsvp="pending"), guest("D", rsvp="declined")],
+        [table("T1", 1)],
+    )
+    result = optimize_seating(data, FAST)
+    assert_publishable(data, result)
+    assert [a.guest_id for a in result.assignments] == ["A"]
+
+
+def test_optimizer_respects_locks_and_marks_them_locked():
+    data = make_input(
+        [guest("A"), guest("B")],
+        [table("T1", 2), table("T2", 2)],
+        locks=[("A", "T2")],
+    )
+    result = optimize_seating(data, FAST)
+    assert_publishable(data, result)
+    by_guest = {a.guest_id: a for a in result.assignments}
+    assert by_guest["A"].table_id == "T2"
+    assert by_guest["A"].locked and not by_guest["B"].locked
+
+
+def test_optimizer_ignores_lock_on_declined_guest():
+    data = make_input(
+        [guest("A", rsvp="declined"), guest("B")],
+        [table("T1", 1)],
+        locks=[("A", "T1")],
+    )
+    result = optimize_seating(data, FAST)
+    assert_publishable(data, result)
+
+
+def test_optimizer_does_not_modify_its_input():
+    data = small_wedding()
+    before = data.model_dump()
+    optimize_seating(data, FAST)
+    assert data.model_dump() == before
+
+
+def test_optimizer_does_not_enforce_preferred_rules_as_hard():
+    data = make_input(
+        [guest("A"), guest("B")],
+        [table("T1", 2)],
+        rules=[rule("P1", "separate", ["A", "B"], priority="preferred")],
+    )
+    result = optimize_seating(data, FAST)
+    assert_publishable(data, result)  # they must share T1; that is allowed
+
+
+def test_optimizer_reports_prechecked_impossibility_without_running_the_solver(
+    monkeypatch,
+):
+    def must_not_run(*args, **kwargs):
+        raise AssertionError("the solver should not run when a precheck fails")
+
+    monkeypatch.setattr(optimizer, "_solve", must_not_run)
+    result = optimize_seating(make_input([guest("A")], []), FAST)
+    assert_no_plan(result, SolverStatus.INFEASIBLE)
+    assert any("0 seats" in d for d in result.diagnostics)
+
+
+def test_optimizer_solver_proves_infeasible_when_prechecks_pass():
+    # Three guests who must all sit apart, but only two tables: no quick check
+    # sees this; only the solver can prove it.
+    data = make_input(
+        [guest("A"), guest("B"), guest("C")],
+        [table("T1", 5), table("T2", 5)],
+        rules=[
+            rule("C1", "separate", ["A", "B"]),
+            rule("C2", "separate", ["B", "C"]),
+            rule("C3", "separate", ["A", "C"]),
+        ],
+    )
+    assert check_feasibility(data).ready  # the prechecks really do pass
+    result = optimize_seating(data, FAST)
+    assert_no_plan(result, SolverStatus.INFEASIBLE)
+
+
+def test_optimizer_enforces_wheelchair_spaces_per_table():
+    # Two tables with one wheelchair space each, so the venue-wide check passes.
+    # But C must avoid both A and B, so A and B would have to share the table C
+    # is not at: two wheelchair users, one space. Truly impossible.
+    data = make_input(
+        [guest("A", wheelchair=True), guest("B", wheelchair=True), guest("C")],
+        [table("T1", 2, wheelchair=1), table("T2", 2, wheelchair=1)],
+        rules=[
+            rule("C1", "separate", ["A", "C"]),
+            rule("C2", "separate", ["B", "C"]),
+        ],
+    )
+    assert check_feasibility(data).ready
+    result = optimize_seating(data, FAST)
+    assert_no_plan(result, SolverStatus.INFEASIBLE)  # not MODEL_INVALID
+
+
+def test_optimizer_invalid_input_is_model_invalid_not_infeasible():
+    data = make_input([guest("A"), guest("A")], [table("T1", 4)])
+    result = optimize_seating(data, FAST)
+    assert_no_plan(result, SolverStatus.MODEL_INVALID)
+    assert any("Duplicate guest ID" in d for d in result.diagnostics)
+
+
+def test_optimizer_unknown_is_never_reported_as_infeasible(monkeypatch):
+    # Controlled outcome instead of a flaky real timeout.
+    monkeypatch.setattr(
+        optimizer, "_solve", lambda model, options: (cp_model.UNKNOWN, cp_model.CpSolver())
+    )
+    result = optimize_seating(small_wedding(), FAST)
+    assert_no_plan(result, SolverStatus.UNKNOWN)
+    assert any("does not mean" in d for d in result.diagnostics)
+
+
+def test_optimizer_discards_its_own_plan_if_the_validator_disagrees(monkeypatch):
+    bad = ValidationReport(valid=False, violations=["pretend corruption"])
+    monkeypatch.setattr(optimizer, "validate_assignments", lambda data, a: bad)
+    result = optimize_seating(small_wedding(), FAST)
+    assert_no_plan(result, SolverStatus.MODEL_INVALID)
+    assert "pretend corruption" in " ".join(result.diagnostics)
+
+
+# ---------------------------------------------------- synthetic planted weddings
+
+
+def planted_wedding(n_guests, seed=7):
+    """Random wedding that is feasible by construction.
+
+    A seating is planted first (warm/wheelchair guests placed first), then
+    mandatory rules are drawn only from what that seating satisfies. The solver
+    is never told the planted plan and may find a different valid one.
+    """
+    rng = random.Random(seed)
+    n_tables = max(2, math.ceil(n_guests * 1.15 / 10))
+    tables = [
+        table(
+            f"T{i:03d}",
+            10,
+            zone="warm" if i % 4 == 0 else "normal",
+            wheelchair=2 if i % 3 == 0 else 0,
+        )
+        for i in range(n_tables)
+    ]
+
+    n_warm, n_wheel, n_pending = n_guests // 10, max(1, n_guests // 25), n_guests // 20
+    picked = rng.sample(range(n_guests), n_warm + n_wheel + n_pending)
+    warm_ids = set(picked[:n_warm])
+    wheel_ids = set(picked[n_warm : n_warm + n_wheel])
+    pending_ids = set(picked[n_warm + n_wheel :])
+
+    guests = [
+        guest(
+            f"G{i:04d}",
+            rsvp="pending" if i in pending_ids else "confirmed",
+            warm=i in warm_ids,
+            wheelchair=i in wheel_ids,
+        )
+        for i in range(n_guests)
+    ]
+
+    room = {t.table_id: t.capacity for t in tables}
+    wheel_room = {t.table_id: t.wheelchair_spaces for t in tables}
+    planted: dict[str, str] = {}
+    confirmed = [g for g in guests if g.rsvp_status == RSVPStatus.CONFIRMED]
+    confirmed.sort(
+        key=lambda g: -(
+            g.requirements.warm_seating.value == "required"
+            or g.requirements.wheelchair_access
+        )
+    )
+    for g in confirmed:
+        needs_warm = g.requirements.warm_seating.value == "required"
+        needs_wheel = g.requirements.wheelchair_access
+        options = [
+            t
+            for t in tables
+            if room[t.table_id] > 0
+            and (not needs_warm or t.zone.value == "warm")
+            and (not needs_wheel or wheel_room[t.table_id] > 0)
+        ]
+        chosen = rng.choice(options).table_id
+        planted[g.guest_id] = chosen
+        room[chosen] -= 1
+        if needs_wheel:
+            wheel_room[chosen] -= 1
+
+    rules = []
+    by_table = defaultdict(list)
+    for gid, tid in planted.items():
+        by_table[tid].append(gid)
+    for tid in sorted(by_table):
+        occupants = sorted(by_table[tid])
+        rng.shuffle(occupants)
+        if len(occupants) >= 3 and rng.random() < 0.6:
+            members = sorted(occupants[: rng.choice([2, 3])])
+            rules.append(rule(f"C{len(rules):04d}", "together", members))
+
+    confirmed_ids = sorted(planted)
+    pairs = set()
+    while len(pairs) < n_guests // 10 and len(confirmed_ids) > 1:
+        a, b = sorted(rng.sample(confirmed_ids, 2))
+        if planted[a] != planted[b]:
+            pairs.add((a, b))
+    for a, b in sorted(pairs):
+        rules.append(rule(f"C{len(rules):04d}", "separate", [a, b]))
+
+    all_ids = [g.guest_id for g in guests]
+    for _ in range(n_guests // 20):
+        a, b = sorted(rng.sample(all_ids, 2))
+        kind = rng.choice(["together", "separate"])
+        rules.append(
+            rule(
+                f"C{len(rules):04d}",
+                kind,
+                [a, b],
+                priority="preferred",
+                weight=rng.randint(1, 100),
+            )
+        )
+    return make_input(guests, tables, rules)
+
+
+@pytest.mark.parametrize("seed", [1, 2, 3])
+def test_optimizer_planted_instances_satisfy_every_hard_rule(seed):
+    data = planted_wedding(60, seed=seed)
+    assert check_feasibility(data).ready
+    result = optimize_seating(data, FAST)
+    assert_publishable(data, result)
+
+
+@pytest.mark.skipif(
+    not os.environ.get("RUN_BENCHMARK"), reason="set RUN_BENCHMARK=1 to run"
+)
+@pytest.mark.parametrize("n_guests", [4, 50, 100, 200, 400])
+def test_benchmark_synthetic_wedding(n_guests):
+    """Prints one line of real measurements per size. Run with:
+    RUN_BENCHMARK=1 pytest -s tests/test_solver.py -k benchmark
+    """
+    data = planted_wedding(n_guests, seed=7)
+    options = default_options()
+    result = optimize_seating(data, options)
+    confirmed = sum(g.rsvp_status == RSVPStatus.CONFIRMED for g in data.guests)
+    valid = (
+        validate_assignments(data, result.assignments).valid
+        if result.assignments
+        else None
+    )
+    print(
+        f"BENCH guests={n_guests} confirmed={confirmed} tables={len(data.tables)} "
+        f"rules={len(data.constraints)} seed=7 workers={options.num_workers} "
+        f"limit={options.time_limit_seconds}s status={result.solver_status.value} "
+        f"runtime={result.runtime_seconds:.2f}s valid={valid} "
+        f"seated={len(result.assignments)}/{confirmed}"
+    )
+    if result.assignments:  # a plan, if there is one, must always be valid
+        assert valid

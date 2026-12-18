@@ -35,3 +35,11 @@ dist/
 # OS
 .DS_Store
 Thumbs.db
+
+# Instruction files
+PROJECT_CONTEXT.md
+EXECUTION_ROADMAP.md
+DEVELOPER_1_TASKS.md
+DEVELOPER_2_TASKS.md
+BACKEND_SPECIFICATION (1).md
+AGENTS.md
