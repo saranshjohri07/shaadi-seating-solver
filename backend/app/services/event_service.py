@@ -9,11 +9,16 @@ from app.repositories.wedding_repository import (
     create_event,
     get_event,
     get_event_summary,
+    get_optimization_input,
     list_events,
     update_event,
 )
+from app.schemas.constraint import Constraint as ConstraintSchema
 from app.schemas.event import EventCreate, EventSummary, EventUpdate
 from app.schemas.event import WeddingEvent as WeddingEventSchema
+from app.schemas.guest import Guest as GuestSchema
+from app.schemas.seating import OptimizationInput, OptimizationMode
+from app.schemas.venue import VenueTable as VenueTableSchema
 
 
 def _validate_name(name: str) -> str:
@@ -104,3 +109,48 @@ def get_event_summary_service(db: Session, event_id: str) -> EventSummary:
         raise DomainError("Event not found", 404)
 
     return EventSummary(**summary_data)
+
+
+def get_optimization_input_service(
+    db: Session,
+    event_id: str,
+    event_version: int,
+    mode: OptimizationMode = OptimizationMode.GENERATE,
+    previous_plan_id: str | None = None,
+) -> OptimizationInput:
+    """
+    Get a consistent snapshot of all solver-relevant data for an event.
+    Validates event existence and version match.
+    Reads event version, guests, venue tables, and constraints in a single transaction.
+    Returns OptimizationInput ready for the solver.
+    
+    This function runs within a database transaction to ensure a consistent snapshot.
+    The caller provides the session; this function uses db.begin() to ensure
+    all reads execute within a single SQLite transaction.
+    """
+    # Ensure we run within a transaction for consistent snapshot
+    with db.begin():
+        snapshot = get_optimization_input(db, event_id)
+    
+    if snapshot is None:
+        raise DomainError("Event not found", 404)
+
+    event = snapshot["event"]
+    if event.version != event_version:
+        raise DomainError(f"Event version mismatch: expected {event_version}, current {event.version}", 409)
+
+    # Convert ORM objects to Pydantic schemas
+    guests = [GuestSchema.model_validate(g) for g in snapshot["guests"]]
+    tables = [VenueTableSchema.model_validate(t) for t in snapshot["tables"]]
+    constraints = [ConstraintSchema.model_validate(c) for c in snapshot["constraints"]]
+
+    return OptimizationInput(
+        event_id=event_id,
+        event_version=event_version,
+        mode=mode,
+        guests=guests,
+        tables=tables,
+        constraints=constraints,
+        # previous_assignments and locked_assignments are empty for GENERATE mode
+        # For REFLOW mode, they would be populated from the previous plan
+    )

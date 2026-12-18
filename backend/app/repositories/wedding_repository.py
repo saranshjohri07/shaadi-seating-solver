@@ -2,6 +2,7 @@ from sqlalchemy import func, text
 from sqlalchemy.orm import Session
 
 from app.models.wedding import FamilyGroup, Guest, VenueTable, WeddingEvent
+from app.repositories import constraint_repository
 
 
 def create_event(db: Session, event: WeddingEvent) -> WeddingEvent:
@@ -288,4 +289,35 @@ def get_event_summary(db: Session, event_id: str) -> dict | None:
         "available_seats": available_seats,
         "warm_seats": warm_seats,
         "wheelchair_spaces": wheelchair_spaces,
+    }
+
+
+def get_optimization_input(db: Session, event_id: str) -> dict | None:
+    """
+    Get a consistent snapshot of all solver-relevant data for an event.
+    Reads event version, guests, venue tables, and constraints in a single transaction.
+    Returns None if event not found.
+    
+    Caller owns the transaction: this function runs within the caller's transaction.
+    For a consistent snapshot, the caller should ensure a transaction is active
+    (e.g., by calling db.begin() before calling this function).
+    """
+    event = get_event(db, event_id)
+    if not event:
+        return None
+
+    # Get all guests for the event
+    guests = list_guests(db, event_id)
+
+    # Get all venue tables for the event
+    tables = list_venue_tables(db, event_id)
+
+    # Get all constraints for the event (using constraint_repository)
+    constraints = constraint_repository.list_constraints(db, event_id)
+
+    return {
+        "event": event,
+        "guests": guests,
+        "tables": tables,
+        "constraints": constraints,
     }
