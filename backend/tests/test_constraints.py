@@ -66,9 +66,7 @@ def db_session(tmp_path):
     )
     event.listen(engine, "connect", _enable_foreign_keys)
     Base.metadata.create_all(engine)
-    session_factory = sessionmaker(
-        bind=engine, autoflush=False, expire_on_commit=False
-    )
+    session_factory = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
     session = session_factory()
     session.add_all(
         [
@@ -129,7 +127,9 @@ def _constraint_count(session, event_id="W001"):
 
 
 def test_schema_rejects_duplicate_guest_ids():
-    with pytest.raises(ValidationError, match="Constraint contains duplicate guest IDs"):
+    with pytest.raises(
+        ValidationError, match="Constraint contains duplicate guest IDs"
+    ):
         ConstraintCreate(
             type=ConstraintType.TOGETHER,
             guest_ids=["G001", "G001"],
@@ -396,7 +396,9 @@ def test_api_put_same_rules_is_noop(client, db_session, monkeypatch):
     assert calls == []
 
 
-def test_api_put_empty_list_clears_rules_and_empty_noop_does_not_bump(client, db_session):
+def test_api_put_empty_list_clears_rules_and_empty_noop_does_not_bump(
+    client, db_session
+):
     created = client.put(
         "/api/events/W001/constraints",
         json=[
@@ -422,7 +424,9 @@ def test_api_put_empty_list_clears_rules_and_empty_noop_does_not_bump(client, db
     assert _event_version(db_session) == 3
 
 
-def test_api_put_rejects_missing_and_cross_event_guests_without_writes(client, db_session):
+def test_api_put_rejects_missing_and_cross_event_guests_without_writes(
+    client, db_session
+):
     existing = client.put(
         "/api/events/W001/constraints",
         json=[
@@ -467,12 +471,28 @@ def test_api_put_rejects_missing_and_cross_event_guests_without_writes(client, d
     "payload",
     [
         [
-            {"type": "together", "guest_ids": ["G001", "G002"], "priority": "preferred"},
-            {"type": "together", "guest_ids": ["G002", "G001"], "priority": "preferred"},
+            {
+                "type": "together",
+                "guest_ids": ["G001", "G002"],
+                "priority": "preferred",
+            },
+            {
+                "type": "together",
+                "guest_ids": ["G002", "G001"],
+                "priority": "preferred",
+            },
         ],
         [
-            {"type": "separate", "guest_ids": ["G001", "G004"], "priority": "preferred"},
-            {"type": "separate", "guest_ids": ["G004", "G001"], "priority": "preferred"},
+            {
+                "type": "separate",
+                "guest_ids": ["G001", "G004"],
+                "priority": "preferred",
+            },
+            {
+                "type": "separate",
+                "guest_ids": ["G004", "G001"],
+                "priority": "preferred",
+            },
         ],
     ],
 )
@@ -490,13 +510,33 @@ def test_api_put_rejects_duplicate_rules_with_canonical_order(
     "payload",
     [
         [
-            {"type": "together", "guest_ids": ["G001", "G002"], "priority": "mandatory"},
-            {"type": "separate", "guest_ids": ["G001", "G002"], "priority": "mandatory"},
+            {
+                "type": "together",
+                "guest_ids": ["G001", "G002"],
+                "priority": "mandatory",
+            },
+            {
+                "type": "separate",
+                "guest_ids": ["G001", "G002"],
+                "priority": "mandatory",
+            },
         ],
         [
-            {"type": "together", "guest_ids": ["G001", "G002"], "priority": "mandatory"},
-            {"type": "together", "guest_ids": ["G002", "G003"], "priority": "mandatory"},
-            {"type": "separate", "guest_ids": ["G001", "G003"], "priority": "mandatory"},
+            {
+                "type": "together",
+                "guest_ids": ["G001", "G002"],
+                "priority": "mandatory",
+            },
+            {
+                "type": "together",
+                "guest_ids": ["G002", "G003"],
+                "priority": "mandatory",
+            },
+            {
+                "type": "separate",
+                "guest_ids": ["G001", "G003"],
+                "priority": "mandatory",
+            },
         ],
     ],
 )
@@ -512,8 +552,16 @@ def test_api_put_allows_preferred_separate_with_mandatory_together(client, db_se
     response = client.put(
         "/api/events/W001/constraints",
         json=[
-            {"type": "together", "guest_ids": ["G001", "G002"], "priority": "mandatory"},
-            {"type": "separate", "guest_ids": ["G001", "G002"], "priority": "preferred"},
+            {
+                "type": "together",
+                "guest_ids": ["G001", "G002"],
+                "priority": "mandatory",
+            },
+            {
+                "type": "separate",
+                "guest_ids": ["G001", "G002"],
+                "priority": "preferred",
+            },
         ],
     )
     assert response.status_code == 200
@@ -612,8 +660,17 @@ def test_api_put_rejects_cross_event_constraint_id(client, db_session):
 @pytest.mark.parametrize(
     "item",
     [
-        {"type": "together", "guest_ids": ["G001", "G002"], "priority": "mandatory", "weight": 101},
-        {"type": "separate", "guest_ids": ["G001", "G002", "G003"], "priority": "mandatory"},
+        {
+            "type": "together",
+            "guest_ids": ["G001", "G002"],
+            "priority": "mandatory",
+            "weight": 101,
+        },
+        {
+            "type": "separate",
+            "guest_ids": ["G001", "G002", "G003"],
+            "priority": "mandatory",
+        },
         {"type": "together", "guest_ids": ["G001", "G001"], "priority": "mandatory"},
         {"type": "nearby", "guest_ids": ["G001", "G002"], "priority": "mandatory"},
     ],

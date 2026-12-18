@@ -43,9 +43,7 @@ def validate_assignments(
             violations.append(f"Table {t.table_id} belongs to a different event")
         tables[t.table_id] = t
 
-    active = {
-        gid for gid, g in guests.items() if g.rsvp_status == RSVPStatus.CONFIRMED
-    }
+    active = {gid for gid, g in guests.items() if g.rsvp_status == RSVPStatus.CONFIRMED}
 
     def label(gid: str) -> str:
         g = guests.get(gid)

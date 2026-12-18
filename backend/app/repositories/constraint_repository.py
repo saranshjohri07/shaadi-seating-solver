@@ -12,9 +12,7 @@ def event_exists(db: Session, event_id: str) -> bool:
     return db.get(WeddingEvent, event_id) is not None
 
 
-def get_existing_guest_ids(
-    db: Session, event_id: str, guest_ids: set[str]
-) -> set[str]:
+def get_existing_guest_ids(db: Session, event_id: str, guest_ids: set[str]) -> set[str]:
     if not guest_ids:
         return set()
     rows = db.scalars(

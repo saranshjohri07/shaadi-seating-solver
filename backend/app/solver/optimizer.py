@@ -84,7 +84,11 @@ def _build_model(problem: Problem):
         model.add_exactly_one([y[group.group_id, tid] for tid in group.eligible_tables])
 
     for tid, table in problem.tables.items():
-        seats = [(g.size, y[g.group_id, tid]) for g in problem.groups if (g.group_id, tid) in y]
+        seats = [
+            (g.size, y[g.group_id, tid])
+            for g in problem.groups
+            if (g.group_id, tid) in y
+        ]
         if seats:
             model.add(sum(size * var for size, var in seats) <= table.capacity)
         chairs = [
@@ -109,7 +113,10 @@ def _build_model(problem: Problem):
     for gid, tid in sorted(problem.locks.items()):
         key = (problem.group_of[gid], tid)
         if key not in y:
-            return None, f"{problem.label(gid)} is locked to a table that cannot seat them."
+            return (
+                None,
+                f"{problem.label(gid)} is locked to a table that cannot seat them.",
+            )
         model.add(y[key] == 1)
 
     return model, y

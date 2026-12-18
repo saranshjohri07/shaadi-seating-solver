@@ -171,9 +171,7 @@ def test_validator_rejects_unknown_guest_and_unknown_table():
 
 
 def test_validator_rejects_unavailable_table():
-    data = make_input(
-        [guest("A")], [table("T1", 4), table("T2", 4, available=False)]
-    )
+    data = make_input([guest("A")], [table("T1", 4), table("T2", 4, available=False)])
     report = validate_assignments(data, seat({"A": "T2"}))
     assert not report.valid
     assert "unavailable" in violations_text(report)
@@ -641,7 +639,9 @@ def test_optimizer_invalid_input_is_model_invalid_not_infeasible():
 def test_optimizer_unknown_is_never_reported_as_infeasible(monkeypatch):
     # Controlled outcome instead of a flaky real timeout.
     monkeypatch.setattr(
-        optimizer, "_solve", lambda model, options: (cp_model.UNKNOWN, cp_model.CpSolver())
+        optimizer,
+        "_solve",
+        lambda model, options: (cp_model.UNKNOWN, cp_model.CpSolver()),
     )
     result = optimize_seating(small_wedding(), FAST)
     assert_no_plan(result, SolverStatus.UNKNOWN)
@@ -699,9 +699,11 @@ def planted_wedding(n_guests, seed=7):
     planted: dict[str, str] = {}
     confirmed = [g for g in guests if g.rsvp_status == RSVPStatus.CONFIRMED]
     confirmed.sort(
-        key=lambda g: -(
-            g.requirements.warm_seating.value == "required"
-            or g.requirements.wheelchair_access
+        key=lambda g: (
+            -(
+                g.requirements.warm_seating.value == "required"
+                or g.requirements.wheelchair_access
+            )
         )
     )
     for g in confirmed:

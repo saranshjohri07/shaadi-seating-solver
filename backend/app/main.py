@@ -38,9 +38,7 @@ async def domain_error_handler(request: Request, exc: DomainError):
 app.include_router(events.router)
 app.include_router(guests.router)
 app.include_router(venue.router)
-app.include_router(events.router)
-app.include_router(guests.router)
-app.include_router(venue.router)
+
 app.include_router(constraints.router)
 
 
