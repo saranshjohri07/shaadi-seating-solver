@@ -29,6 +29,10 @@ class ConstraintCreate(BaseModel):
         return self
 
 
+class ConstraintReplaceItem(ConstraintCreate):
+    constraint_id: str | None = None
+
+
 class Constraint(ConstraintCreate):
     model_config = ConfigDict(from_attributes=True)
 
