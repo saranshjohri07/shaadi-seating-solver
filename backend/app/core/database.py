@@ -1,4 +1,4 @@
-from sqlalchemy import create_engine, event
+from sqlalchemy import create_engine, event, inspect, text
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
 from app.core.config import settings
@@ -44,3 +44,23 @@ def init_db():
     from app.models import wedding as _wedding  # noqa: F401
 
     Base.metadata.create_all(bind=engine)
+    _ensure_plan_finalized_at()
+
+
+def _ensure_plan_finalized_at():
+    """Add the nullable finalized_at column to existing SQLite databases."""
+    inspector = inspect(engine)
+    if "seating_plans" not in inspector.get_table_names():
+        return
+    columns = {
+        column["name"]
+        for column in inspector.get_columns("seating_plans")
+    }
+    if "finalized_at" not in columns:
+        with engine.begin() as connection:
+            connection.execute(
+                text(
+                    "ALTER TABLE seating_plans "
+                    "ADD COLUMN finalized_at DATETIME"
+                )
+            )

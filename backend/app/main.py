@@ -4,15 +4,18 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from app.api import constraints, events, guests, venue
+from app.api import constraints, events, guests, seating, venue
 from app.core.config import settings
-from app.core.database import init_db
+from app.core.database import SessionLocal, init_db
 from app.core.exceptions import DomainError
+from app.services import seating_service
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     init_db()
+    with SessionLocal() as db:
+        seating_service.recover_interrupted_jobs(db)
     yield
 
 
@@ -40,6 +43,7 @@ app.include_router(guests.router)
 app.include_router(venue.router)
 
 app.include_router(constraints.router)
+app.include_router(seating.router)
 
 
 @app.get("/api/health")
