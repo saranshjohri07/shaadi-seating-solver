@@ -54,15 +54,20 @@ def test_create_event_invalid_negative_guests():
 def test_list_events():
     init_db()
     with TestClient(app) as client:
-        client.post("/api/events", json={"name": "Wedding 1"})
-        client.post("/api/events", json={"name": "Wedding 2"})
+        # Create events with unique names to avoid interference from other tests
+        resp1 = client.post("/api/events", json={"name": "Wedding 1 List Test Unique"})
+        resp2 = client.post("/api/events", json={"name": "Wedding 2 List Test Unique"})
+        assert resp1.status_code == 201
+        assert resp2.status_code == 201
 
         response = client.get("/api/events")
         assert response.status_code == 200
         data = response.json()
-        assert len(data) == 2
-        names = {e["name"] for e in data}
-        assert names == {"Wedding 1", "Wedding 2"}
+        # Find our specific events
+        our_events = [e for e in data if e["name"] in {"Wedding 1 List Test Unique", "Wedding 2 List Test Unique"}]
+        assert len(our_events) == 2
+        names = {e["name"] for e in our_events}
+        assert names == {"Wedding 1 List Test Unique", "Wedding 2 List Test Unique"}
 
 
 def test_get_event():
@@ -175,11 +180,147 @@ def test_update_event_not_found():
 
 def test_version_defaults_to_one():
     init_db()
-    with engine.connect() as conn:
-        conn.execute(text("INSERT INTO events (event_id, name, version) VALUES ('e1', 'Test', 1)"))
-        conn.commit()
-
     with TestClient(app) as client:
-        response = client.get("/api/events/e1")
+        # Create event through API (uses ORM defaults)
+        create_resp = client.post("/api/events", json={"name": "Version Test Event"})
+        assert create_resp.status_code == 201
+        event_id = create_resp.json()["event_id"]
+        
+        # Verify version is 1 via GET
+        response = client.get(f"/api/events/{event_id}")
         assert response.status_code == 200
         assert response.json()["version"] == 1
+
+
+def test_bump_event_version_atomic_increment():
+    """Test that bump_event_version atomically increments version at DB level."""
+    from app.repositories.wedding_repository import bump_event_version
+    from app.core.database import SessionLocal
+
+    init_db()
+    with TestClient(app) as client:
+        # Create event via API
+        response = client.post("/api/events", json={"name": "Atomic Bump Test"})
+        event_id = response.json()["event_id"]
+
+    # Use repository directly to test atomic increment
+    db = SessionLocal()
+    try:
+        # Initial version should be 1
+        event = db.query(WeddingEvent).filter(WeddingEvent.event_id == event_id).first()
+        assert event.version == 1
+
+        # First bump - atomic UPDATE
+        new_version = bump_event_version(db, event_id)
+        assert new_version == 2
+        db.commit()
+
+        # Verify in DB using fresh query (expire to avoid stale session state)
+        db.expire_all()
+        event = db.query(WeddingEvent).filter(WeddingEvent.event_id == event_id).first()
+        assert event.version == 2
+
+        # Second bump
+        new_version = bump_event_version(db, event_id)
+        assert new_version == 3
+        db.commit()
+
+        db.expire_all()
+        event = db.query(WeddingEvent).filter(WeddingEvent.event_id == event_id).first()
+        assert event.version == 3
+    finally:
+        db.close()
+
+
+def test_bump_event_version_not_found():
+    """Test that bump_event_version raises ValueError for nonexistent event."""
+    from app.repositories.wedding_repository import bump_event_version
+    from app.core.database import SessionLocal
+
+    init_db()
+    db = SessionLocal()
+    try:
+        try:
+            bump_event_version(db, "nonexistent")
+            assert False, "Should have raised ValueError"
+        except ValueError as e:
+            assert "not found" in str(e)
+        db.rollback()
+    finally:
+        db.close()
+
+
+def test_bump_event_version_rollback_on_failure():
+    """Test that version bump rolls back with transaction on failure."""
+    from app.repositories.wedding_repository import bump_event_version
+    from app.core.database import SessionLocal
+
+    init_db()
+    with TestClient(app) as client:
+        response = client.post("/api/events", json={"name": "Test Wedding"})
+        event_id = response.json()["event_id"]
+
+    db = SessionLocal()
+    try:
+        # Bump version but don't commit
+        bump_event_version(db, event_id)
+        # Simulate failure by rolling back
+        db.rollback()
+
+        # Version should be back to 1
+        event = db.query(WeddingEvent).filter(WeddingEvent.event_id == event_id).first()
+        assert event.version == 1
+    finally:
+        db.close()
+
+
+def test_update_event_no_op_no_version_bump():
+    """Test that no-op PATCH (empty payload) does not increment version."""
+    init_db()
+    with TestClient(app) as client:
+        create_resp = client.post("/api/events", json={"name": "Test Wedding"})
+        event_id = create_resp.json()["event_id"]
+
+        # Initial version
+        resp = client.get(f"/api/events/{event_id}")
+        assert resp.json()["version"] == 1
+
+        # No-op update - send empty object (PATCH with no fields)
+        # Note: FastAPI may not allow empty PATCH body, so we test via service layer
+        from app.services.event_service import update_event_service
+        from app.schemas.event import EventUpdate
+        from app.core.database import SessionLocal
+
+        db = SessionLocal()
+        try:
+            # Empty update data
+            update_data = EventUpdate()
+            result = update_event_service(db, event_id, update_data)
+            assert result.version == 1
+            # Should not have committed (version unchanged)
+        finally:
+            db.close()
+
+
+def test_update_event_metadata_no_version_bump():
+    """Test that metadata-only updates (name/date/expected_guests) do not increment version per agreed policy."""
+    init_db()
+    with TestClient(app) as client:
+        create_resp = client.post("/api/events", json={"name": "Original", "expected_guests": 50})
+        event_id = create_resp.json()["event_id"]
+
+        # Update name only (metadata)
+        resp = client.patch(f"/api/events/{event_id}", json={"name": "Updated Name"})
+        assert resp.status_code == 200
+        # Per agreed policy: wedding metadata edits do not bump version
+        assert resp.json()["version"] == 1
+
+        # Update expected_guests only (metadata)
+        resp = client.patch(f"/api/events/{event_id}", json={"expected_guests": 75})
+        assert resp.status_code == 200
+        assert resp.json()["version"] == 1
+
+        # Update wedding_date only (metadata)
+        resp = client.patch(f"/api/events/{event_id}", json={"wedding_date": "2027-01-01"})
+        assert resp.status_code == 200
+        assert resp.json()["version"] == 1

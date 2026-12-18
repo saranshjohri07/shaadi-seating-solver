@@ -37,6 +37,10 @@ class FamilyGroup(BaseModel):
     name: str = Field(min_length=1)
 
 
+class FamilyGroupCreate(BaseModel):
+    name: str = Field(min_length=1)
+
+
 class GuestCreate(BaseModel):
     name: str = Field(min_length=1)
     family_group_id: str | None = None
@@ -44,6 +48,14 @@ class GuestCreate(BaseModel):
 
     requirements: GuestRequirements = Field(default_factory=GuestRequirements)
     preferences: GuestPreferences = Field(default_factory=GuestPreferences)
+
+
+class GuestUpdate(BaseModel):
+    name: str | None = Field(default=None, min_length=1)
+    family_group_id: str | None = None
+    rsvp_status: RSVPStatus | None = None
+    requirements: GuestRequirements | None = None
+    preferences: GuestPreferences | None = None
 
 
 class Guest(GuestCreate):
