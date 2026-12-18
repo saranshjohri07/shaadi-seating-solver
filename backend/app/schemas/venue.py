@@ -25,6 +25,11 @@ class VenueTableCreate(BaseModel):
         return self
 
 
+class VenueTableReplace(VenueTableCreate):
+    """Table definition for venue replacement; optional table_id to preserve existing IDs."""
+    table_id: str | None = None
+
+
 class VenueTable(VenueTableCreate):
     model_config = ConfigDict(from_attributes=True)
 
