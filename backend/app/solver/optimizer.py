@@ -9,7 +9,7 @@ A plan is only returned when the validator agrees with the solver. Every other
 outcome (INFEASIBLE, UNKNOWN, MODEL_INVALID) returns no assignments and no
 score, plus diagnostics that say what actually happened.
 
-No database, no FastAPI. Soft preferences and scoring are added in stage 3.
+No database, no FastAPI. Soft preferences are maximized as a secondary goal (see scoring.py).
 
 Model
 -----
@@ -47,6 +47,7 @@ from app.schemas.seating import (
 )
 from app.solver.feasibility import check_problem
 from app.solver.preprocessing import Problem, build_problem
+from app.solver.scoring import add_preference_objective, score_assignments
 from app.solver.validator import validate_assignments
 
 _STATUS_MAP = {
@@ -198,6 +199,12 @@ def optimize_seating(
     if model is None:  # in that case y holds the reason
         return _no_plan(SolverStatus.INFEASIBLE, [y], started)
 
+    # Soft preferences: maximize the same rewards that score_assignments reports.
+    # With no objective the solver just stops at the first valid plan.
+    preference_objective = add_preference_objective(problem, model, y)
+    if preference_objective is not None:
+        model.maximize(preference_objective)
+
     cp_status, solver = _solve(model, options)
     status = _STATUS_MAP.get(cp_status, SolverStatus.MODEL_INVALID)
 
@@ -254,12 +261,19 @@ def optimize_seating(
             started,
         )
 
+    diagnostics = list(problem.notes)
+    if status == SolverStatus.FEASIBLE and preference_objective is not None:
+        diagnostics.append(
+            "Preference optimization returned a valid best-found plan; "
+            "preference optimality was not proven."
+        )
     return OptimizationResult(
         solver_status=status,
         assignments=assignments,
         validation_report=validation,
-        preference_score=None,  # soft objective and scoring arrive in stage 3
+        # Computed independently of the solver variables, like reflow does.
+        preference_score=score_assignments(data, assignments),
         moved_guest_count=0,
         runtime_seconds=time.perf_counter() - started,
-        diagnostics=list(problem.notes),
+        diagnostics=diagnostics,
     )

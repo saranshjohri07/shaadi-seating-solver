@@ -1,6 +1,6 @@
 from enum import Enum
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from app.schemas.constraint import Constraint
 from app.schemas.guest import Guest
@@ -73,3 +73,60 @@ class OptimizationJobCreate(BaseModel):
     mode: OptimizationMode = OptimizationMode.GENERATE
     event_version: int = Field(ge=1)
     previous_plan_id: str | None = None
+
+
+class OptimizationJobResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    job_id: str
+    event_id: str
+    input_version: int
+    mode: OptimizationMode
+    status: JobStatus
+    plan_id: str | None = None
+    error: str | None = None
+    solver_status: SolverStatus | None = None
+    diagnostics: list[str] = Field(default_factory=list)
+
+
+class SeatingPlanSummary(BaseModel):
+    plan_id: str
+    event_id: str
+    input_version: int
+    status: str
+    solver_status: SolverStatus
+    preference_score: float | None = None
+    outdated: bool
+
+
+class SeatingPlanDetail(SeatingPlanSummary):
+    validation_report: ValidationReport
+    assignments: list[SeatingAssignment] = Field(default_factory=list)
+    input_snapshot: dict
+
+
+class PlanDiffGuest(BaseModel):
+    guest_id: str
+    name: str
+    old_table_id: str | None = None
+    new_table_id: str | None = None
+
+
+class PlanDiff(BaseModel):
+    retained: list[PlanDiffGuest] = Field(default_factory=list)
+    moved: list[PlanDiffGuest] = Field(default_factory=list)
+    new: list[PlanDiffGuest] = Field(default_factory=list)
+    dropped: list[PlanDiffGuest] = Field(default_factory=list)
+    score_delta: float | None = None
+    stability: float | None = None
+
+
+class ValidateRequest(BaseModel):
+    event_version: int | None = Field(default=None, ge=1)
+
+
+class ReadinessReport(BaseModel):
+    ready: bool
+    event_version: int
+    blockers: list[str] = Field(default_factory=list)
+    warnings: list[str] = Field(default_factory=list)
