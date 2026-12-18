@@ -6,6 +6,7 @@ from sqlalchemy import (
     CheckConstraint,
     Column,
     Date,
+    DateTime,
     Float,
     ForeignKey,
     Integer,
@@ -102,6 +103,7 @@ class SeatingPlan(Base):
     validation_report = Column(JSON, default=dict, nullable=False)
 
     input_snapshot = Column(JSON, nullable=False)
+    finalized_at = Column(DateTime, nullable=True)
 
 
 class SeatingAssignment(Base):

@@ -1,3 +1,4 @@
+from datetime import datetime
 from enum import Enum
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -97,6 +98,7 @@ class SeatingPlanSummary(BaseModel):
     solver_status: SolverStatus
     preference_score: float | None = None
     outdated: bool
+    finalized_at: datetime | None = None
 
 
 class SeatingPlanDetail(SeatingPlanSummary):
@@ -119,6 +121,27 @@ class PlanDiff(BaseModel):
     dropped: list[PlanDiffGuest] = Field(default_factory=list)
     score_delta: float | None = None
     stability: float | None = None
+
+
+class MoveRequest(BaseModel):
+    guest_id: str
+    table_id: str
+    event_version: int = Field(ge=1)
+
+
+class MovePreview(BaseModel):
+    valid: bool
+    violations: list[str] = Field(default_factory=list)
+    score_delta: float | None = None
+
+
+class LockChangeRequest(BaseModel):
+    locked: bool
+    event_version: int = Field(ge=1)
+
+
+class FinalizeRequest(BaseModel):
+    event_version: int = Field(ge=1)
 
 
 class ValidateRequest(BaseModel):

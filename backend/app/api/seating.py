@@ -6,6 +6,10 @@ from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.schemas.seating import (
+    FinalizeRequest,
+    LockChangeRequest,
+    MovePreview,
+    MoveRequest,
     OptimizationJobCreate,
     OptimizationJobResponse,
     PlanDiff,
@@ -69,6 +73,17 @@ def list_plans(
 
 
 @router.get(
+    "/{event_id}/plans/latest-finalized",
+    response_model=SeatingPlanDetail,
+)
+def get_latest_finalized_plan(
+    event_id: str,
+    db: DbSession,
+) -> SeatingPlanDetail:
+    return seating_service.get_latest_finalized_plan(db, event_id)
+
+
+@router.get(
     "/{event_id}/plans/{plan_id}",
     response_model=SeatingPlanDetail,
 )
@@ -78,6 +93,62 @@ def get_plan(
     db: DbSession,
 ) -> SeatingPlanDetail:
     return seating_service.get_plan(db, event_id, plan_id)
+
+
+@router.post(
+    "/{event_id}/plans/{plan_id}/preview-move",
+    response_model=MovePreview,
+)
+def preview_move(
+    event_id: str,
+    plan_id: str,
+    payload: MoveRequest,
+    db: DbSession,
+) -> MovePreview:
+    return seating_service.preview_move(db, event_id, plan_id, payload)
+
+
+@router.post(
+    "/{event_id}/plans/{plan_id}/moves",
+    response_model=SeatingPlanDetail,
+    status_code=status.HTTP_201_CREATED,
+)
+def apply_move(
+    event_id: str,
+    plan_id: str,
+    payload: MoveRequest,
+    db: DbSession,
+) -> SeatingPlanDetail:
+    return seating_service.apply_move(db, event_id, plan_id, payload)
+
+
+@router.patch(
+    "/{event_id}/plans/{plan_id}/assignments/{guest_id}/lock",
+    response_model=SeatingPlanDetail,
+)
+def change_lock(
+    event_id: str,
+    plan_id: str,
+    guest_id: str,
+    payload: LockChangeRequest,
+    db: DbSession,
+) -> SeatingPlanDetail:
+    return seating_service.change_lock(
+        db, event_id, plan_id, guest_id, payload
+    )
+
+
+@router.post(
+    "/{event_id}/plans/{plan_id}/finalize",
+    response_model=SeatingPlanDetail,
+)
+def finalize_plan(
+    event_id: str,
+    plan_id: str,
+    payload: FinalizeRequest,
+    db: DbSession,
+) -> SeatingPlanDetail:
+    return seating_service.finalize_plan(db, event_id, plan_id, payload)
 
 
 @router.get(

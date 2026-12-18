@@ -92,6 +92,31 @@ def save_plan(
     return plan
 
 
+def update_plan(
+    db: Session, plan: SeatingPlan, data: dict
+) -> SeatingPlan:
+    for key, value in data.items():
+        setattr(plan, key, value)
+    db.flush()
+    return plan
+
+
+def get_latest_finalized_plan(
+    db: Session, event_id: str
+) -> SeatingPlan | None:
+    return db.scalar(
+        select(SeatingPlan)
+        .where(
+            SeatingPlan.event_id == event_id,
+            SeatingPlan.status == "finalized",
+        )
+        .order_by(
+            SeatingPlan.finalized_at.desc(), SeatingPlan.plan_id.desc()
+        )
+        .limit(1)
+    )
+
+
 def list_plans(db: Session, event_id: str) -> list[SeatingPlan]:
     rows = db.scalars(
         select(SeatingPlan)

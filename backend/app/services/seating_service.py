@@ -1,5 +1,7 @@
+import copy
 from concurrent.futures import Executor, ThreadPoolExecutor
 from contextlib import contextmanager
+from datetime import UTC, datetime
 
 from sqlalchemy.orm import Session
 
@@ -10,7 +12,11 @@ from app.repositories import seating_repository, wedding_repository
 from app.schemas.constraint import Constraint
 from app.schemas.guest import Guest
 from app.schemas.seating import (
+    FinalizeRequest,
     JobStatus,
+    LockChangeRequest,
+    MovePreview,
+    MoveRequest,
     OptimizationInput,
     OptimizationJobCreate,
     OptimizationJobResponse,
@@ -29,7 +35,11 @@ from app.schemas.seating import (
 from app.schemas.venue import VenueTable
 from app.solver.feasibility import check_feasibility
 from app.solver.optimizer import optimize_seating
-from app.solver.reflow import reflow_seating
+from app.solver.reflow import (
+    reflow_seating,
+    validate_lock_change,
+    validate_manual_move,
+)
 from app.solver.scoring import score_assignments
 from app.solver.validator import validate_assignments
 
@@ -374,6 +384,7 @@ def list_plans(db: Session, event_id: str) -> list[SeatingPlanSummary]:
             solver_status=plan.solver_status,
             preference_score=plan.preference_score,
             outdated=plan.input_version != event.version,
+            finalized_at=plan.finalized_at,
         )
         for plan in plans
     ]
@@ -409,12 +420,222 @@ def get_plan(
         solver_status=plan.solver_status,
         preference_score=plan.preference_score,
         outdated=plan.input_version != event.version,
+        finalized_at=plan.finalized_at,
         validation_report=ValidationReport.model_validate(
             plan.validation_report
         ),
         assignments=_plan_assignments(db, event_id, plan_id),
         input_snapshot=plan.input_snapshot,
     )
+
+
+def _get_plan_or_404(db: Session, event_id: str, plan_id: str):
+    plan = seating_repository.get_plan(db, event_id, plan_id)
+    if plan is None:
+        raise DomainError("Plan not found", 404)
+    return plan
+
+
+def _check_plan_current(
+    plan, event_version: int, expected_version: int
+) -> None:
+    if plan.input_version != event_version:
+        raise DomainError("Plan is outdated", 409)
+    _check_event_version(expected_version, event_version)
+
+
+def _input_from_plan(
+    plan, assignments: list[SeatingAssignment]
+) -> OptimizationInput:
+    data = OptimizationInput.model_validate(plan.input_snapshot)
+    return data.model_copy(
+        update={
+            "locked_assignments": [
+                SeatingAssignment(
+                    guest_id=item.guest_id,
+                    table_id=item.table_id,
+                    locked=True,
+                )
+                for item in assignments
+                if item.locked
+            ]
+        }
+    )
+
+
+def _snapshot_with_locks(
+    snapshot: dict, assignments: list[SeatingAssignment]
+) -> dict:
+    updated = copy.deepcopy(snapshot)
+    updated["locked_assignments"] = [
+        {"guest_id": item.guest_id, "table_id": item.table_id, "locked": True}
+        for item in assignments
+        if item.locked
+    ]
+    return updated
+
+
+def _lock_current_version(db: Session, event_id: str, version: int) -> None:
+    if not seating_repository.lock_event_version(db, event_id, version):
+        db.rollback()
+        raise DomainError("Event version changed concurrently", 409)
+    db.expire_all()
+
+
+def preview_move(
+    db: Session, event_id: str, plan_id: str, request: MoveRequest
+) -> MovePreview:
+    event = _get_event_or_404(db, event_id)
+    plan = _get_plan_or_404(db, event_id, plan_id)
+    _check_plan_current(plan, event.version, request.event_version)
+
+    assignments = _plan_assignments(db, event_id, plan.plan_id)
+    data = _input_from_plan(plan, assignments)
+    check = validate_manual_move(
+        data, assignments, request.guest_id, request.table_id
+    )
+    return MovePreview(
+        valid=check.accepted,
+        violations=check.validation_report.violations,
+        score_delta=(
+            check.preference_score_delta if check.accepted else None
+        ),
+    )
+
+
+def apply_move(
+    db: Session, event_id: str, plan_id: str, request: MoveRequest
+):
+    event = _get_event_or_404(db, event_id)
+    plan = _get_plan_or_404(db, event_id, plan_id)
+    _check_plan_current(plan, event.version, request.event_version)
+    _lock_current_version(db, event_id, event.version)
+
+    event = _get_event_or_404(db, event_id)
+    plan = _get_plan_or_404(db, event_id, plan_id)
+    _check_plan_current(plan, event.version, request.event_version)
+
+    assignments = _plan_assignments(db, event_id, plan.plan_id)
+    data = _input_from_plan(plan, assignments)
+    check = validate_manual_move(
+        data, assignments, request.guest_id, request.table_id
+    )
+    if not check.accepted:
+        db.rollback()
+        raise DomainError(
+            "Invalid move: " + "; ".join(check.validation_report.violations),
+            409,
+        )
+
+    derived = seating_repository.save_plan(
+        db,
+        event_id=event_id,
+        input_version=plan.input_version,
+        solver_status=plan.solver_status,
+        preference_score=check.preference_score_after,
+        validation_report=check.validation_report.model_dump(mode="json"),
+        input_snapshot=_snapshot_with_locks(
+            plan.input_snapshot, check.assignments
+        ),
+        assignments=check.assignments,
+        status="draft",
+    )
+    db.commit()
+    return get_plan(db, event_id, derived.plan_id)
+
+
+def change_lock(
+    db: Session,
+    event_id: str,
+    plan_id: str,
+    guest_id: str,
+    request: LockChangeRequest,
+):
+    event = _get_event_or_404(db, event_id)
+    plan = _get_plan_or_404(db, event_id, plan_id)
+    _check_plan_current(plan, event.version, request.event_version)
+    _lock_current_version(db, event_id, event.version)
+
+    event = _get_event_or_404(db, event_id)
+    plan = _get_plan_or_404(db, event_id, plan_id)
+    _check_plan_current(plan, event.version, request.event_version)
+
+    assignments = _plan_assignments(db, event_id, plan.plan_id)
+    data = _input_from_plan(plan, assignments)
+    check = validate_lock_change(
+        data, assignments, guest_id, locked=request.locked
+    )
+    if not check.accepted:
+        db.rollback()
+        raise DomainError(
+            "Invalid lock change: "
+            + "; ".join(check.validation_report.violations),
+            409,
+        )
+
+    derived = seating_repository.save_plan(
+        db,
+        event_id=event_id,
+        input_version=plan.input_version,
+        solver_status=plan.solver_status,
+        preference_score=check.preference_score_after,
+        validation_report=check.validation_report.model_dump(mode="json"),
+        input_snapshot=_snapshot_with_locks(
+            plan.input_snapshot, check.assignments
+        ),
+        assignments=check.assignments,
+        status="draft",
+    )
+    db.commit()
+    return get_plan(db, event_id, derived.plan_id)
+
+
+def finalize_plan(
+    db: Session, event_id: str, plan_id: str, request: FinalizeRequest
+):
+    event = _get_event_or_404(db, event_id)
+    plan = _get_plan_or_404(db, event_id, plan_id)
+    _check_plan_current(plan, event.version, request.event_version)
+    _lock_current_version(db, event_id, event.version)
+
+    event = _get_event_or_404(db, event_id)
+    plan = _get_plan_or_404(db, event_id, plan_id)
+    _check_plan_current(plan, event.version, request.event_version)
+
+    assignments = _plan_assignments(db, event_id, plan.plan_id)
+    data = _input_from_plan(plan, assignments)
+    report = validate_assignments(data, assignments)
+    if not report.valid:
+        db.rollback()
+        raise DomainError(
+            "Plan is invalid and cannot be finalized: "
+            + "; ".join(report.violations),
+            409,
+        )
+    if plan.status == "finalized":
+        db.rollback()
+        return get_plan(db, event_id, plan_id)
+
+    seating_repository.update_plan(
+        db,
+        plan,
+        {
+            "status": "finalized",
+            "finalized_at": datetime.now(UTC).replace(tzinfo=None),
+        },
+    )
+    db.commit()
+    return get_plan(db, event_id, plan_id)
+
+
+def get_latest_finalized_plan(
+    db: Session, event_id: str
+) -> SeatingPlanDetail:
+    _get_event_or_404(db, event_id)
+    plan = seating_repository.get_latest_finalized_plan(db, event_id)
+    if plan is None:
+        raise DomainError("Finalized plan not found", 404)
+    return get_plan(db, event_id, plan.plan_id)
 
 
 def _snapshot_guest_names(snapshot: dict | None) -> dict[str, str]:
