@@ -74,7 +74,8 @@ def check_problem(problem: Problem) -> FeasibilityReport:
         )
 
     warm_guests = [
-        g for g in guests.values()
+        g
+        for g in guests.values()
         if g.requirements.warm_seating == WarmRequirement.REQUIRED
     ]
     warm_tables = [t for t in tables.values() if t.zone == Zone.WARM]

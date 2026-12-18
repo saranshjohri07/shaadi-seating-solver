@@ -158,9 +158,7 @@ def build_problem(data: OptimizationInput) -> Problem:
             else:  # SEPARATE is always exactly two guests
                 separate.add(tuple(sorted(active[:2])))
         else:
-            soft_rules.append(
-                SoftRule(rid, rule.type, tuple(active), rule.weight)
-            )
+            soft_rules.append(SoftRule(rid, rule.type, tuple(active), rule.weight))
 
     # ---- groups ----------------------------------------------------------
     members_by_root: dict[str, list[str]] = {}
@@ -175,7 +173,9 @@ def build_problem(data: OptimizationInput) -> Problem:
             guests[m].requirements.warm_seating == WarmRequirement.REQUIRED
             for m in members
         )
-        wheelchairs = sum(1 for m in members if guests[m].requirements.wheelchair_access)
+        wheelchairs = sum(
+            1 for m in members if guests[m].requirements.wheelchair_access
+        )
         eligible = tuple(
             sorted(
                 tid
