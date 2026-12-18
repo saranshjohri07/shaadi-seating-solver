@@ -9,6 +9,12 @@ class EventCreate(BaseModel):
     expected_guests: int = Field(default=0, ge=0)
 
 
+class EventUpdate(BaseModel):
+    name: str | None = Field(default=None, min_length=1)
+    wedding_date: date | None = None
+    expected_guests: int | None = Field(default=None, ge=0)
+
+
 class WeddingEvent(EventCreate):
     model_config = ConfigDict(from_attributes=True)
 
