@@ -63,3 +63,15 @@ class Guest(GuestCreate):
 
     guest_id: str
     event_id: str
+
+
+class GuestImportError(BaseModel):
+    row: int
+    field: str
+    message: str
+
+
+class GuestImportResult(BaseModel):
+    imported_count: int
+    errors: list[GuestImportError] = Field(default_factory=list)
+    event_version: int

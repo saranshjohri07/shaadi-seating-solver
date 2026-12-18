@@ -1,13 +1,17 @@
-from fastapi import APIRouter, Depends, Query, status
+from fastapi import APIRouter, Depends, File, Query, UploadFile, status
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.schemas.guest import FamilyGroup, FamilyGroupCreate, Guest, GuestCreate, GuestUpdate
+from app.schemas.guest import (
+    FamilyGroup, FamilyGroupCreate, Guest, GuestCreate, GuestUpdate,
+    GuestImportResult
+)
 from app.services.guest_service import (
     create_family_group_service,
     create_guest_service,
     delete_guest_service,
     get_guest_service,
+    import_guests_service,
     list_family_groups_service,
     list_guests_service,
     update_guest_service,
@@ -58,3 +62,17 @@ def update_guest(event_id: str, guest_id: str, guest: GuestUpdate, db: Session =
 def delete_guest(event_id: str, guest_id: str, db: Session = Depends(get_db)):
     delete_guest_service(db, event_id, guest_id)
     return None
+
+
+@router.post("/guests/import", response_model=GuestImportResult)
+async def import_guests(event_id: str, file: UploadFile = File(...), db: Session = Depends(get_db)):
+    if not file.filename or not file.filename.endswith(".csv"):
+        from app.core.exceptions import DomainError
+        raise DomainError("File must be a CSV file", 422)
+
+    content = await file.read()
+    if not content:
+        from app.core.exceptions import DomainError
+        raise DomainError("Empty file", 422)
+
+    return import_guests_service(db, event_id, content)

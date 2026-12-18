@@ -1,3 +1,5 @@
+import csv
+import io
 from sqlalchemy.orm import Session
 
 from app.core.exceptions import DomainError
@@ -6,9 +8,11 @@ from app.repositories.wedding_repository import (
     bump_event_version,
     create_family_group,
     create_guest,
+    create_guests_bulk,
     delete_guest,
     get_event,
     get_family_group,
+    get_family_group_by_name,
     get_guest,
     guest_exists_in_constraints,
     list_family_groups,
@@ -23,6 +27,8 @@ from app.schemas.guest import (
     GuestUpdate,
     GuestRequirements,
     GuestPreferences,
+    GuestImportError,
+    GuestImportResult,
     RSVPStatus,
     WarmRequirement,
     Zone,
@@ -257,3 +263,225 @@ def delete_guest_service(db: Session, event_id: str, guest_id: str) -> None:
     bump_event_version(db, event_id)
 
     db.commit()
+
+
+def _parse_bool(value: str | None) -> bool | str | None:
+    """Parse boolean from string. Returns None if value is None/empty.
+    Returns the original stripped string for invalid values so validation can catch them."""
+    if value is None or value.strip() == "":
+        return None
+    v = value.strip().lower()
+    if v in ("true", "1", "yes", "y"):
+        return True
+    if v in ("false", "0", "no", "n"):
+        return False
+    return value.strip()  # Return original for invalid values
+
+
+def _parse_warm_requirement(value: str | None) -> str | None:
+    """Parse warm_seating requirement. Returns None if value is None/empty.
+    Returns the original stripped string for invalid values so validation can catch them."""
+    if value is None or value.strip() == "":
+        return None
+    v = value.strip().lower()
+    if v in ("required", "none"):
+        return v
+    return value.strip()  # Return original for invalid values
+
+
+def _parse_zone(value: str | None) -> str | None:
+    """Parse zone preference. Returns None if value is None/empty.
+    Returns the original stripped string for invalid values so validation can catch them."""
+    if value is None or value.strip() == "":
+        return None
+    v = value.strip().lower()
+    if v in ("warm", "normal", "draught"):
+        return v
+    return value.strip()  # Return original for invalid values
+
+
+def _parse_rsvp_status(value: str | None) -> str | None:
+    """Parse RSVP status. Returns None if value is None/empty.
+    Returns the original stripped string for invalid values so validation can catch them."""
+    if value is None or value.strip() == "":
+        return None
+    v = value.strip().lower()
+    if v in ("confirmed", "pending", "declined"):
+        return v
+    return value.strip()  # Return original for invalid values
+
+
+def _format_import_errors(errors: list[GuestImportError]) -> str:
+    """Format import errors into a single message string for DomainError."""
+    if not errors:
+        return "CSV validation failed"
+    parts = []
+    for e in errors:
+        parts.append(f"row {e.row}: {e.field}: {e.message}")
+    return "CSV validation failed: " + "; ".join(parts)
+
+
+def import_guests_service(db: Session, event_id: str, file_content: bytes) -> GuestImportResult:
+    """Import guests from CSV file. Validates all rows before persistence. Atomic batch."""
+    event = get_event(db, event_id)
+    if not event:
+        raise DomainError("Event not found", 404)
+
+    # Decode CSV content (handle UTF-8 with BOM)
+    try:
+        content = file_content.decode("utf-8-sig")  # utf-8-sig handles BOM automatically
+    except UnicodeDecodeError as e:
+        raise DomainError(f"Invalid file encoding: {e}", 422)
+
+    # Parse CSV
+    reader = csv.DictReader(io.StringIO(content))
+    rows = list(reader)
+
+    if not rows:
+        raise DomainError("CSV file is empty or contains no data rows", 422)
+
+    # Expected columns
+    expected_columns = {"name", "family_group", "rsvp_status", "warm_seating", "wheelchair_access", "preferred_zone"}
+    actual_columns = set(reader.fieldnames or [])
+    missing_columns = expected_columns - actual_columns
+    extra_columns = actual_columns - expected_columns
+
+    errors: list[GuestImportError] = []
+
+    if missing_columns:
+        for col in missing_columns:
+            errors.append(GuestImportError(row=0, field=col, message=f"Missing required column: {col}"))
+    if extra_columns:
+        for col in extra_columns:
+            errors.append(GuestImportError(row=0, field=col, message=f"Unexpected column: {col}"))
+
+    if errors:
+        raise DomainError(_format_import_errors(errors), 422)
+
+    # Track seen rows for duplicate detection within batch
+    seen_rows: dict[tuple[str, str | None, str, str, str, str], int] = {}
+    guest_data_list: list[dict] = []
+
+    for idx, row in enumerate(rows, start=1):
+        row_errors: list[GuestImportError] = []
+
+        # Parse name (required)
+        name = row.get("name", "").strip()
+        if not name:
+            row_errors.append(GuestImportError(row=idx, field="name", message="Name is required"))
+
+        # Parse family_group (optional, map to family_group_id)
+        family_group_name = row.get("family_group", "").strip() or None
+        family_group_id = None
+        if family_group_name:
+            family = get_family_group_by_name(db, event_id, family_group_name)
+            if not family:
+                row_errors.append(GuestImportError(
+                    row=idx, field="family_group",
+                    message=f"Family group '{family_group_name}' not found or ambiguous in this event"
+                ))
+            else:
+                family_group_id = family.family_group_id
+
+        # Parse RSVP status
+        rsvp_status = _parse_rsvp_status(row.get("rsvp_status"))
+        if rsvp_status is None:
+            rsvp_status = "pending"  # default
+        elif rsvp_status not in ("confirmed", "pending", "declined"):
+            row_errors.append(GuestImportError(
+                row=idx, field="rsvp_status",
+                message=f"Invalid RSVP status: '{row.get('rsvp_status')}'. Must be one of: confirmed, pending, declined"
+            ))
+
+        # Parse warm_seating
+        warm_seating = _parse_warm_requirement(row.get("warm_seating"))
+        if warm_seating is None:
+            warm_seating = "none"  # default
+        elif warm_seating not in ("none", "required"):
+            row_errors.append(GuestImportError(
+                row=idx, field="warm_seating",
+                message=f"Invalid warm_seating: '{row.get('warm_seating')}'. Must be 'none' or 'required'"
+            ))
+
+        # Parse wheelchair_access
+        wheelchair_access = _parse_bool(row.get("wheelchair_access"))
+        if wheelchair_access is None:
+            wheelchair_access = False  # default
+        elif not isinstance(wheelchair_access, bool):
+            # Invalid value returned as string
+            row_errors.append(GuestImportError(
+                row=idx, field="wheelchair_access",
+                message=f"Invalid wheelchair_access: '{row.get('wheelchair_access')}'. Must be 'true'/'false', '1'/'0', 'yes'/'no', or 'y'/'n'"
+            ))
+
+        # Parse preferred_zone
+        preferred_zone = _parse_zone(row.get("preferred_zone"))
+        if preferred_zone is not None and preferred_zone not in ("warm", "normal", "draught"):
+            row_errors.append(GuestImportError(
+                row=idx, field="preferred_zone",
+                message=f"Invalid preferred_zone: '{row.get('preferred_zone')}'. Must be 'warm', 'normal', or 'draught'"
+            ))
+
+        if row_errors:
+            errors.extend(row_errors)
+            continue
+
+        # Check for exact duplicate rows within the batch
+        row_key = (name, family_group_id, rsvp_status, warm_seating, str(wheelchair_access).lower(), preferred_zone or "")
+        if row_key in seen_rows:
+            errors.append(GuestImportError(
+                row=idx, field="duplicate",
+                message=f"Exact duplicate of row {seen_rows[row_key]}"
+            ))
+            continue
+        seen_rows[row_key] = idx
+
+        guest_data_list.append({
+            "name": name,
+            "family_group_id": family_group_id,
+            "rsvp_status": rsvp_status,
+            "warm_seating": warm_seating,
+            "wheelchair_access": wheelchair_access,
+            "preferred_zone": preferred_zone,
+        })
+
+    if errors:
+        raise DomainError(_format_import_errors(errors), 422)
+
+    # All rows valid - create guests in bulk
+    guests_to_create: list[Guest] = []
+    for guest_data in guest_data_list:
+        guest = Guest(
+            event_id=event_id,
+            name=guest_data["name"].strip(),
+            family_group_id=guest_data["family_group_id"],
+            rsvp_status=guest_data["rsvp_status"],
+            requirements={
+                "warm_seating": guest_data["warm_seating"],
+                "wheelchair_access": guest_data["wheelchair_access"],
+            },
+            preferences={
+                "preferred_zone": guest_data["preferred_zone"],
+            },
+        )
+        guests_to_create.append(guest)
+
+    try:
+        created_guests = create_guests_bulk(db, guests_to_create)
+        imported_count = len(created_guests)
+
+        # Bump event version once for the complete batch
+        new_version = event.version
+        if imported_count > 0:
+            new_version = bump_event_version(db, event_id)
+
+        db.commit()
+
+        return GuestImportResult(
+            imported_count=imported_count,
+            errors=[],
+            event_version=new_version
+        )
+    except Exception as e:
+        db.rollback()
+        raise DomainError(f"Import failed: {e}", 422)

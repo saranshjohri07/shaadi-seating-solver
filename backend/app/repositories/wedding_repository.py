@@ -56,6 +56,17 @@ def get_family_group(db: Session, family_group_id: str) -> FamilyGroup | None:
     return db.query(FamilyGroup).filter(FamilyGroup.family_group_id == family_group_id).first()
 
 
+def get_family_group_by_name(db: Session, event_id: str, name: str) -> FamilyGroup | None:
+    """Get family group by name within an event. Returns None if not found or ambiguous."""
+    families = db.query(FamilyGroup).filter(
+        FamilyGroup.event_id == event_id,
+        FamilyGroup.name == name
+    ).all()
+    if len(families) == 1:
+        return families[0]
+    return None  # Not found or ambiguous
+
+
 def list_family_groups(db: Session, event_id: str) -> list[FamilyGroup]:
     return db.query(FamilyGroup).filter(FamilyGroup.event_id == event_id).all()
 
@@ -65,6 +76,14 @@ def create_guest(db: Session, guest: Guest) -> Guest:
     db.add(guest)
     db.flush()
     return guest
+
+
+def create_guests_bulk(db: Session, guests: list[Guest]) -> list[Guest]:
+    """Create multiple guests in a single transaction. All or nothing."""
+    for guest in guests:
+        db.add(guest)
+    db.flush()
+    return guests
 
 
 def get_guest(db: Session, guest_id: str) -> Guest | None:
