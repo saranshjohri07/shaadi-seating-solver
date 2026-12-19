@@ -1,0 +1,386 @@
+[
+  {
+    "table_id": "T001",
+    "name": "Warm Table 1",
+    "capacity": 10,
+    "zone": "warm",
+    "wheelchair_spaces": 2,
+    "position": {
+      "x": 0.0,
+      "y": 0.0
+    },
+    "available": true
+  },
+  {
+    "table_id": "T002",
+    "name": "Warm Table 2",
+    "capacity": 10,
+    "zone": "warm",
+    "wheelchair_spaces": 2,
+    "position": {
+      "x": 0.0,
+      "y": 0.0
+    },
+    "available": true
+  },
+  {
+    "table_id": "T003",
+    "name": "Warm Table 3",
+    "capacity": 10,
+    "zone": "warm",
+    "wheelchair_spaces": 2,
+    "position": {
+      "x": 0.0,
+      "y": 0.0
+    },
+    "available": true
+  },
+  {
+    "table_id": "T004",
+    "name": "Warm Table 4",
+    "capacity": 10,
+    "zone": "warm",
+    "wheelchair_spaces": 2,
+    "position": {
+      "x": 0.0,
+      "y": 0.0
+    },
+    "available": true
+  },
+  {
+    "table_id": "T005",
+    "name": "Warm Table 5",
+    "capacity": 10,
+    "zone": "warm",
+    "wheelchair_spaces": 1,
+    "position": {
+      "x": 0.0,
+      "y": 0.0
+    },
+    "available": true
+  },
+  {
+    "table_id": "T006",
+    "name": "Warm Table 6",
+    "capacity": 10,
+    "zone": "warm",
+    "wheelchair_spaces": 1,
+    "position": {
+      "x": 0.0,
+      "y": 0.0
+    },
+    "available": true
+  },
+  {
+    "table_id": "T007",
+    "name": "Warm Table 7",
+    "capacity": 10,
+    "zone": "warm",
+    "wheelchair_spaces": 1,
+    "position": {
+      "x": 0.0,
+      "y": 0.0
+    },
+    "available": true
+  },
+  {
+    "table_id": "T008",
+    "name": "Warm Table 8",
+    "capacity": 10,
+    "zone": "warm",
+    "wheelchair_spaces": 1,
+    "position": {
+      "x": 0.0,
+      "y": 0.0
+    },
+    "available": true
+  },
+  {
+    "table_id": "T009",
+    "name": "Warm Table 9",
+    "capacity": 10,
+    "zone": "warm",
+    "wheelchair_spaces": 1,
+    "position": {
+      "x": 0.0,
+      "y": 0.0
+    },
+    "available": true
+  },
+  {
+    "table_id": "T010",
+    "name": "Normal Table 1",
+    "capacity": 10,
+    "zone": "normal",
+    "wheelchair_spaces": 2,
+    "position": {
+      "x": 0.0,
+      "y": 0.0
+    },
+    "available": true
+  },
+  {
+    "table_id": "T011",
+    "name": "Normal Table 2",
+    "capacity": 10,
+    "zone": "normal",
+    "wheelchair_spaces": 2,
+    "position": {
+      "x": 0.0,
+      "y": 0.0
+    },
+    "available": true
+  },
+  {
+    "table_id": "T012",
+    "name": "Normal Table 3",
+    "capacity": 10,
+    "zone": "normal",
+    "wheelchair_spaces": 2,
+    "position": {
+      "x": 0.0,
+      "y": 0.0
+    },
+    "available": true
+  },
+  {
+    "table_id": "T013",
+    "name": "Normal Table 4",
+    "capacity": 10,
+    "zone": "normal",
+    "wheelchair_spaces": 2,
+    "position": {
+      "x": 0.0,
+      "y": 0.0
+    },
+    "available": true
+  },
+  {
+    "table_id": "T014",
+    "name": "Normal Table 5",
+    "capacity": 10,
+    "zone": "normal",
+    "wheelchair_spaces": 1,
+    "position": {
+      "x": 0.0,
+      "y": 0.0
+    },
+    "available": true
+  },
+  {
+    "table_id": "T015",
+    "name": "Normal Table 6",
+    "capacity": 10,
+    "zone": "normal",
+    "wheelchair_spaces": 1,
+    "position": {
+      "x": 0.0,
+      "y": 0.0
+    },
+    "available": true
+  },
+  {
+    "table_id": "T016",
+    "name": "Normal Table 7",
+    "capacity": 10,
+    "zone": "normal",
+    "wheelchair_spaces": 1,
+    "position": {
+      "x": 0.0,
+      "y": 0.0
+    },
+    "available": true
+  },
+  {
+    "table_id": "T017",
+    "name": "Normal Table 8",
+    "capacity": 10,
+    "zone": "normal",
+    "wheelchair_spaces": 1,
+    "position": {
+      "x": 0.0,
+      "y": 0.0
+    },
+    "available": true
+  },
+  {
+    "table_id": "T018",
+    "name": "Normal Table 9",
+    "capacity": 10,
+    "zone": "normal",
+    "wheelchair_spaces": 1,
+    "position": {
+      "x": 0.0,
+      "y": 0.0
+    },
+    "available": true
+  },
+  {
+    "table_id": "T019",
+    "name": "Normal Table 10",
+    "capacity": 8,
+    "zone": "normal",
+    "wheelchair_spaces": 1,
+    "position": {
+      "x": 0.0,
+      "y": 0.0
+    },
+    "available": true
+  },
+  {
+    "table_id": "T020",
+    "name": "Normal Table 11",
+    "capacity": 8,
+    "zone": "normal",
+    "wheelchair_spaces": 1,
+    "position": {
+      "x": 0.0,
+      "y": 0.0
+    },
+    "available": true
+  },
+  {
+    "table_id": "T021",
+    "name": "Normal Table 12",
+    "capacity": 8,
+    "zone": "normal",
+    "wheelchair_spaces": 1,
+    "position": {
+      "x": 0.0,
+      "y": 0.0
+    },
+    "available": true
+  },
+  {
+    "table_id": "T022",
+    "name": "Normal Table 13",
+    "capacity": 8,
+    "zone": "normal",
+    "wheelchair_spaces": 1,
+    "position": {
+      "x": 0.0,
+      "y": 0.0
+    },
+    "available": true
+  },
+  {
+    "table_id": "T023",
+    "name": "Normal Table 14",
+    "capacity": 8,
+    "zone": "normal",
+    "wheelchair_spaces": 1,
+    "position": {
+      "x": 0.0,
+      "y": 0.0
+    },
+    "available": true
+  },
+  {
+    "table_id": "T024",
+    "name": "Normal Table 15",
+    "capacity": 8,
+    "zone": "normal",
+    "wheelchair_spaces": 1,
+    "position": {
+      "x": 0.0,
+      "y": 0.0
+    },
+    "available": true
+  },
+  {
+    "table_id": "T025",
+    "name": "Normal Table 16",
+    "capacity": 8,
+    "zone": "normal",
+    "wheelchair_spaces": 0,
+    "position": {
+      "x": 0.0,
+      "y": 0.0
+    },
+    "available": true
+  },
+  {
+    "table_id": "T026",
+    "name": "Normal Table 17",
+    "capacity": 8,
+    "zone": "normal",
+    "wheelchair_spaces": 0,
+    "position": {
+      "x": 0.0,
+      "y": 0.0
+    },
+    "available": true
+  },
+  {
+    "table_id": "T027",
+    "name": "Normal Table 18",
+    "capacity": 8,
+    "zone": "normal",
+    "wheelchair_spaces": 0,
+    "position": {
+      "x": 0.0,
+      "y": 0.0
+    },
+    "available": true
+  },
+  {
+    "table_id": "T028",
+    "name": "Normal Table 19",
+    "capacity": 8,
+    "zone": "normal",
+    "wheelchair_spaces": 0,
+    "position": {
+      "x": 0.0,
+      "y": 0.0
+    },
+    "available": true
+  },
+  {
+    "table_id": "T029",
+    "name": "Normal Table 20",
+    "capacity": 8,
+    "zone": "normal",
+    "wheelchair_spaces": 0,
+    "position": {
+      "x": 0.0,
+      "y": 0.0
+    },
+    "available": true
+  },
+  {
+    "table_id": "T030",
+    "name": "Normal Table 21",
+    "capacity": 8,
+    "zone": "normal",
+    "wheelchair_spaces": 0,
+    "position": {
+      "x": 0.0,
+      "y": 0.0
+    },
+    "available": true
+  },
+  {
+    "table_id": "T031",
+    "name": "Draught Table 1",
+    "capacity": 8,
+    "zone": "draught",
+    "wheelchair_spaces": 1,
+    "position": {
+      "x": 0.0,
+      "y": 0.0
+    },
+    "available": true
+  },
+  {
+    "table_id": "T032",
+    "name": "Draught Table 2",
+    "capacity": 8,
+    "zone": "draught",
+    "wheelchair_spaces": 1,
+    "position": {
+      "x": 0.0,
+      "y": 0.0
+    },
+    "available": true
+  }
+]

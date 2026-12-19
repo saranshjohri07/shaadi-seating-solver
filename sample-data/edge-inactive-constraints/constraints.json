@@ -1,0 +1,32 @@
+[
+  {
+    "constraint_id": "C001",
+    "type": "together",
+    "guest_ids": [
+      "G001",
+      "G003"
+    ],
+    "priority": "mandatory",
+    "weight": 1
+  },
+  {
+    "constraint_id": "C002",
+    "type": "together",
+    "guest_ids": [
+      "G003",
+      "G004"
+    ],
+    "priority": "mandatory",
+    "weight": 1
+  },
+  {
+    "constraint_id": "C003",
+    "type": "separate",
+    "guest_ids": [
+      "G001",
+      "G004"
+    ],
+    "priority": "mandatory",
+    "weight": 1
+  }
+]

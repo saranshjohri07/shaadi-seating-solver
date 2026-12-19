@@ -1,0 +1,6 @@
+{
+  "total_guests": 2,
+  "confirmed_guests": 2,
+  "available_tables": 1,
+  "expected_solver_status": "OPTIMAL"
+}

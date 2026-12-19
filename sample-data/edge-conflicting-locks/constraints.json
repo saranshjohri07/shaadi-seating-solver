@@ -1,0 +1,12 @@
+[
+  {
+    "constraint_id": "C001",
+    "type": "together",
+    "guest_ids": [
+      "G001",
+      "G002"
+    ],
+    "priority": "mandatory",
+    "weight": 1
+  }
+]

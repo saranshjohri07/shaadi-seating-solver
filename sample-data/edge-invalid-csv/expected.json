@@ -1,0 +1,29 @@
+{
+  "test_type": "csv_import_validation",
+  "invalid_rows": [
+    {
+      "name": "",
+      "error": "Name is required"
+    },
+    {
+      "name": "Invalid RSVP",
+      "rsvp_status": "invalid",
+      "error": "Invalid RSVP status"
+    },
+    {
+      "name": "Invalid Warm",
+      "warm_seating": "invalid",
+      "error": "Invalid warm_seating"
+    },
+    {
+      "name": "Invalid Wheelchair",
+      "wheelchair_access": "invalid",
+      "error": "Invalid wheelchair_access"
+    },
+    {
+      "name": "Invalid Zone",
+      "preferred_zone": "invalid",
+      "error": "Invalid preferred_zone"
+    }
+  ]
+}

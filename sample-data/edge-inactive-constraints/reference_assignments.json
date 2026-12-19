@@ -1,0 +1,12 @@
+[
+  {
+    "guest_id": "G001",
+    "table_id": "T001",
+    "locked": false
+  },
+  {
+    "guest_id": "G002",
+    "table_id": "T001",
+    "locked": false
+  }
+]

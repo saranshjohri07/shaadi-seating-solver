@@ -1,0 +1,524 @@
+{
+  "event_id": "W001",
+  "event_version": 1,
+  "mode": "generate",
+  "guests": [
+    {
+      "guest_id": "G001",
+      "event_id": "W001",
+      "name": "Shanti Devi",
+      "family_group_id": "F001",
+      "rsvp_status": "confirmed",
+      "requirements": {
+        "warm_seating": "required",
+        "wheelchair_access": false
+      },
+      "preferences": {
+        "preferred_zone": "warm"
+      }
+    },
+    {
+      "guest_id": "G002",
+      "event_id": "W001",
+      "name": "Ram Sharma",
+      "family_group_id": "F001",
+      "rsvp_status": "confirmed",
+      "requirements": {
+        "warm_seating": "required",
+        "wheelchair_access": false
+      },
+      "preferences": {
+        "preferred_zone": "warm"
+      }
+    },
+    {
+      "guest_id": "G003",
+      "event_id": "W001",
+      "name": "Priya Sharma",
+      "family_group_id": "F001",
+      "rsvp_status": "confirmed",
+      "requirements": {
+        "warm_seating": "none",
+        "wheelchair_access": false
+      },
+      "preferences": {
+        "preferred_zone": "warm"
+      }
+    },
+    {
+      "guest_id": "G006",
+      "event_id": "W001",
+      "name": "Rajesh Gupta",
+      "family_group_id": "F003",
+      "rsvp_status": "confirmed",
+      "requirements": {
+        "warm_seating": "none",
+        "wheelchair_access": false
+      },
+      "preferences": {
+        "preferred_zone": "normal"
+      }
+    },
+    {
+      "guest_id": "G007",
+      "event_id": "W001",
+      "name": "Sunita Gupta",
+      "family_group_id": "F003",
+      "rsvp_status": "confirmed",
+      "requirements": {
+        "warm_seating": "none",
+        "wheelchair_access": false
+      },
+      "preferences": {
+        "preferred_zone": "normal"
+      }
+    },
+    {
+      "guest_id": "G008",
+      "event_id": "W001",
+      "name": "Arjun Gupta",
+      "family_group_id": "F003",
+      "rsvp_status": "confirmed",
+      "requirements": {
+        "warm_seating": "none",
+        "wheelchair_access": false
+      },
+      "preferences": {
+        "preferred_zone": "normal"
+      }
+    },
+    {
+      "guest_id": "G009",
+      "event_id": "W001",
+      "name": "Meera Gupta",
+      "family_group_id": "F003",
+      "rsvp_status": "confirmed",
+      "requirements": {
+        "warm_seating": "none",
+        "wheelchair_access": false
+      },
+      "preferences": {
+        "preferred_zone": "normal"
+      }
+    },
+    {
+      "guest_id": "G010",
+      "event_id": "W001",
+      "name": "Vikram Singh",
+      "family_group_id": "F004",
+      "rsvp_status": "confirmed",
+      "requirements": {
+        "warm_seating": "none",
+        "wheelchair_access": false
+      },
+      "preferences": {
+        "preferred_zone": "normal"
+      }
+    },
+    {
+      "guest_id": "G011",
+      "event_id": "W001",
+      "name": "Pooja Singh",
+      "family_group_id": "F004",
+      "rsvp_status": "confirmed",
+      "requirements": {
+        "warm_seating": "none",
+        "wheelchair_access": false
+      },
+      "preferences": {
+        "preferred_zone": "normal"
+      }
+    },
+    {
+      "guest_id": "G012",
+      "event_id": "W001",
+      "name": "Rahul Singh",
+      "family_group_id": "F004",
+      "rsvp_status": "confirmed",
+      "requirements": {
+        "warm_seating": "none",
+        "wheelchair_access": false
+      },
+      "preferences": {
+        "preferred_zone": "normal"
+      }
+    },
+    {
+      "guest_id": "G013",
+      "event_id": "W001",
+      "name": "Lakshmi Verma",
+      "family_group_id": "F005",
+      "rsvp_status": "confirmed",
+      "requirements": {
+        "warm_seating": "required",
+        "wheelchair_access": false
+      },
+      "preferences": {
+        "preferred_zone": "warm"
+      }
+    },
+    {
+      "guest_id": "G014",
+      "event_id": "W001",
+      "name": "Sanjay Verma",
+      "family_group_id": "F005",
+      "rsvp_status": "confirmed",
+      "requirements": {
+        "warm_seating": "none",
+        "wheelchair_access": false
+      },
+      "preferences": {
+        "preferred_zone": "normal"
+      }
+    },
+    {
+      "guest_id": "G015",
+      "event_id": "W001",
+      "name": "Kavita Verma",
+      "family_group_id": "F005",
+      "rsvp_status": "confirmed",
+      "requirements": {
+        "warm_seating": "none",
+        "wheelchair_access": false
+      },
+      "preferences": {
+        "preferred_zone": "normal"
+      }
+    },
+    {
+      "guest_id": "G016",
+      "event_id": "W001",
+      "name": "Amit Kumar",
+      "family_group_id": null,
+      "rsvp_status": "confirmed",
+      "requirements": {
+        "warm_seating": "none",
+        "wheelchair_access": false
+      },
+      "preferences": {
+        "preferred_zone": "draught"
+      }
+    },
+    {
+      "guest_id": "G017",
+      "event_id": "W001",
+      "name": "Priya Shah",
+      "family_group_id": null,
+      "rsvp_status": "confirmed",
+      "requirements": {
+        "warm_seating": "none",
+        "wheelchair_access": false
+      },
+      "preferences": {
+        "preferred_zone": "draught"
+      }
+    },
+    {
+      "guest_id": "G018",
+      "event_id": "W001",
+      "name": "Rohan Mehta",
+      "family_group_id": null,
+      "rsvp_status": "confirmed",
+      "requirements": {
+        "warm_seating": "none",
+        "wheelchair_access": false
+      },
+      "preferences": {
+        "preferred_zone": "warm"
+      }
+    },
+    {
+      "guest_id": "G019",
+      "event_id": "W001",
+      "name": "Anjali Desai",
+      "family_group_id": null,
+      "rsvp_status": "confirmed",
+      "requirements": {
+        "warm_seating": "none",
+        "wheelchair_access": false
+      },
+      "preferences": {
+        "preferred_zone": "draught"
+      }
+    },
+    {
+      "guest_id": "G020",
+      "event_id": "W001",
+      "name": "Karan Malhotra",
+      "family_group_id": null,
+      "rsvp_status": "confirmed",
+      "requirements": {
+        "warm_seating": "none",
+        "wheelchair_access": false
+      },
+      "preferences": {
+        "preferred_zone": "draught"
+      }
+    },
+    {
+      "guest_id": "G021",
+      "event_id": "W001",
+      "name": "Meera Kapoor",
+      "family_group_id": null,
+      "rsvp_status": "confirmed",
+      "requirements": {
+        "warm_seating": "none",
+        "wheelchair_access": false
+      },
+      "preferences": {
+        "preferred_zone": "draught"
+      }
+    },
+    {
+      "guest_id": "G022",
+      "event_id": "W001",
+      "name": "Dev Jain",
+      "family_group_id": null,
+      "rsvp_status": "confirmed",
+      "requirements": {
+        "warm_seating": "none",
+        "wheelchair_access": false
+      },
+      "preferences": {
+        "preferred_zone": "draught"
+      }
+    },
+    {
+      "guest_id": "G023",
+      "event_id": "W001",
+      "name": "Isha Agarwal",
+      "family_group_id": null,
+      "rsvp_status": "confirmed",
+      "requirements": {
+        "warm_seating": "none",
+        "wheelchair_access": false
+      },
+      "preferences": {
+        "preferred_zone": "normal"
+      }
+    },
+    {
+      "guest_id": "G024",
+      "event_id": "W001",
+      "name": "Neel Bhatia",
+      "family_group_id": null,
+      "rsvp_status": "confirmed",
+      "requirements": {
+        "warm_seating": "none",
+        "wheelchair_access": false
+      },
+      "preferences": {
+        "preferred_zone": "draught"
+      }
+    },
+    {
+      "guest_id": "G025",
+      "event_id": "W001",
+      "name": "Tara Chopra",
+      "family_group_id": null,
+      "rsvp_status": "confirmed",
+      "requirements": {
+        "warm_seating": "none",
+        "wheelchair_access": false
+      },
+      "preferences": {
+        "preferred_zone": "warm"
+      }
+    },
+    {
+      "guest_id": "G026",
+      "event_id": "W001",
+      "name": "Om Reddy",
+      "family_group_id": null,
+      "rsvp_status": "confirmed",
+      "requirements": {
+        "warm_seating": "none",
+        "wheelchair_access": false
+      },
+      "preferences": {
+        "preferred_zone": "normal"
+      }
+    },
+    {
+      "guest_id": "G027",
+      "event_id": "W001",
+      "name": "Nani Devi",
+      "family_group_id": null,
+      "rsvp_status": "confirmed",
+      "requirements": {
+        "warm_seating": "required",
+        "wheelchair_access": false
+      },
+      "preferences": {
+        "preferred_zone": "warm"
+      }
+    },
+    {
+      "guest_id": "G028",
+      "event_id": "W001",
+      "name": "Caregiver Kumar",
+      "family_group_id": null,
+      "rsvp_status": "confirmed",
+      "requirements": {
+        "warm_seating": "required",
+        "wheelchair_access": false
+      },
+      "preferences": {
+        "preferred_zone": "warm"
+      }
+    }
+  ],
+  "tables": [
+    {
+      "table_id": "T001",
+      "event_id": "W001",
+      "name": "Warm Table 1",
+      "capacity": 8,
+      "zone": "warm",
+      "wheelchair_spaces": 1,
+      "position": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "available": true
+    },
+    {
+      "table_id": "T002",
+      "event_id": "W001",
+      "name": "Warm Table 2",
+      "capacity": 8,
+      "zone": "warm",
+      "wheelchair_spaces": 1,
+      "position": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "available": true
+    },
+    {
+      "table_id": "T003",
+      "event_id": "W001",
+      "name": "Warm Table 3",
+      "capacity": 8,
+      "zone": "warm",
+      "wheelchair_spaces": 1,
+      "position": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "available": true
+    },
+    {
+      "table_id": "T004",
+      "event_id": "W001",
+      "name": "Normal Table 1",
+      "capacity": 8,
+      "zone": "normal",
+      "wheelchair_spaces": 1,
+      "position": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "available": true
+    },
+    {
+      "table_id": "T005",
+      "event_id": "W001",
+      "name": "Normal Table 2",
+      "capacity": 8,
+      "zone": "normal",
+      "wheelchair_spaces": 1,
+      "position": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "available": true
+    }
+  ],
+  "constraints": [
+    {
+      "constraint_id": "C001",
+      "event_id": "W001",
+      "type": "together",
+      "guest_ids": [
+        "G001",
+        "G002",
+        "G003"
+      ],
+      "priority": "mandatory",
+      "weight": 1
+    },
+    {
+      "constraint_id": "C002",
+      "event_id": "W001",
+      "type": "together",
+      "guest_ids": [
+        "G004",
+        "G005"
+      ],
+      "priority": "mandatory",
+      "weight": 1
+    },
+    {
+      "constraint_id": "C003",
+      "event_id": "W001",
+      "type": "together",
+      "guest_ids": [
+        "G006",
+        "G007",
+        "G008",
+        "G009"
+      ],
+      "priority": "mandatory",
+      "weight": 1
+    },
+    {
+      "constraint_id": "C004",
+      "event_id": "W001",
+      "type": "together",
+      "guest_ids": [
+        "G010",
+        "G011",
+        "G012"
+      ],
+      "priority": "mandatory",
+      "weight": 1
+    },
+    {
+      "constraint_id": "C005",
+      "event_id": "W001",
+      "type": "together",
+      "guest_ids": [
+        "G013",
+        "G014",
+        "G015"
+      ],
+      "priority": "mandatory",
+      "weight": 1
+    },
+    {
+      "constraint_id": "C007",
+      "event_id": "W001",
+      "type": "together",
+      "guest_ids": [
+        "G027",
+        "G028"
+      ],
+      "priority": "mandatory",
+      "weight": 1
+    },
+    {
+      "constraint_id": "C006",
+      "event_id": "W001",
+      "type": "separate",
+      "guest_ids": [
+        "G001",
+        "G013"
+      ],
+      "priority": "mandatory",
+      "weight": 1
+    }
+  ],
+  "previous_assignments": [],
+  "locked_assignments": []
+}

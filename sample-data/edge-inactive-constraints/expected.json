@@ -1,0 +1,8 @@
+{
+  "total_guests": 4,
+  "confirmed_guests": 2,
+  "pending_guests": 1,
+  "declined_guests": 1,
+  "active_constraints": 0,
+  "expected_solver_status": "OPTIMAL"
+}

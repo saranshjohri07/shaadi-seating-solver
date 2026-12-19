@@ -1,0 +1,7 @@
+{
+  "total_guests": 3,
+  "confirmed_guests": 3,
+  "total_capacity": 2,
+  "expected_solver_status": "INFEASIBLE",
+  "blocker": "insufficient_total_capacity"
+}

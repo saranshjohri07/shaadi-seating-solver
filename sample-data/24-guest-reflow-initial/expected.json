@@ -1,0 +1,12 @@
+{
+  "total_guests_initial": 26,
+  "total_guests_reflow": 26,
+  "confirmed_guests_initial": 24,
+  "confirmed_guests_reflow": 24,
+  "cancelled_guests": 2,
+  "new_guests": 2,
+  "expected_moves": 2,
+  "expected_retained": 24,
+  "expected_stability": 100.0,
+  "expected_solver_status": "OPTIMAL"
+}

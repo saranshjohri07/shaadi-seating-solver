@@ -1,0 +1,8 @@
+{
+  "total_guests": 2,
+  "confirmed_guests": 2,
+  "wheelchair_users": 2,
+  "wheelchair_spaces": 1,
+  "expected_solver_status": "INFEASIBLE",
+  "blocker": "insufficient_wheelchair_spaces"
+}

@@ -1,0 +1,67 @@
+[
+  {
+    "constraint_id": "C001",
+    "type": "together",
+    "guest_ids": [
+      "G001",
+      "G002",
+      "G003"
+    ],
+    "priority": "mandatory",
+    "weight": 1
+  },
+  {
+    "constraint_id": "C002",
+    "type": "together",
+    "guest_ids": [
+      "G004",
+      "G005"
+    ],
+    "priority": "mandatory",
+    "weight": 1
+  },
+  {
+    "constraint_id": "C003",
+    "type": "together",
+    "guest_ids": [
+      "G006",
+      "G007",
+      "G008",
+      "G009"
+    ],
+    "priority": "mandatory",
+    "weight": 1
+  },
+  {
+    "constraint_id": "C004",
+    "type": "together",
+    "guest_ids": [
+      "G010",
+      "G011",
+      "G012"
+    ],
+    "priority": "mandatory",
+    "weight": 1
+  },
+  {
+    "constraint_id": "C005",
+    "type": "together",
+    "guest_ids": [
+      "G013",
+      "G014",
+      "G015"
+    ],
+    "priority": "mandatory",
+    "weight": 1
+  },
+  {
+    "constraint_id": "C006",
+    "type": "separate",
+    "guest_ids": [
+      "G001",
+      "G013"
+    ],
+    "priority": "mandatory",
+    "weight": 1
+  }
+]

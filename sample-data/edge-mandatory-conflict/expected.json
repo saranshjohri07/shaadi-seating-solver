@@ -1,0 +1,6 @@
+{
+  "total_guests": 3,
+  "confirmed_guests": 3,
+  "expected_solver_status": "INFEASIBLE",
+  "blocker": "contradictory_mandatory_constraints"
+}
