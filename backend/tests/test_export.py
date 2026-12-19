@@ -1,7 +1,10 @@
 """Tests for A7: seating plan CSV export."""
 
+import csv
+import io
 from datetime import UTC, datetime
 
+import pytest
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from fastapi.testclient import TestClient
@@ -169,6 +172,24 @@ def test_escape_formula_safe_chars():
     assert _escape_formula("A1") == "A1"
 
 
+@pytest.mark.parametrize(
+    ("raw", "expected"),
+    [
+        ("=1+1", "'=1+1"),
+        ("+SUM(A1:A2)", "'+SUM(A1:A2)"),
+        ("-2", "'-2"),
+        ("@user", "'@user"),
+        ("\tcell", "'\tcell"),
+        ("\rreturn", "'\rreturn"),
+        ("\nnewline", "'\nnewline"),
+        ("Anand", "Anand"),
+        ("O'Brien", "O'Brien"),
+    ],
+)
+def test_escape_formula_leading_chars_and_safe_names(raw, expected):
+    assert _escape_formula(raw) == expected
+
+
 def test_safe_filename_format():
     filename = _safe_filename("W001", "P123")
     assert filename.startswith("seating_W001_P123_")
@@ -312,6 +333,53 @@ def test_generate_seating_csv_formula_injection(tmp_path):
     assert "'=1+1" in csv_str
     assert "Normal Name" in csv_str  # unchanged
     assert "'@table" in csv_str
+
+
+def test_generate_seating_csv_round_trip_with_csv_reader(tmp_path):
+    """CSV round-trips through csv.reader with commas, quotes and newlines."""
+    from app.schemas.seating import (
+        SeatingAssignment,
+        SeatingPlanDetail,
+        ValidationReport,
+    )
+
+    plan = SeatingPlanDetail(
+        plan_id="P123",
+        event_id="W001",
+        input_version=1,
+        status="finalized",
+        solver_status="OPTIMAL",
+        preference_score=100.0,
+        outdated=False,
+        finalized_at=datetime.now(UTC).replace(tzinfo=None),
+        validation_report=ValidationReport(valid=True, violations=[]),
+        assignments=[
+            SeatingAssignment(guest_id="G1", table_id="T1"),
+            SeatingAssignment(guest_id="G2", table_id="T1"),
+            SeatingAssignment(guest_id="G3", table_id="T1"),
+        ],
+        input_snapshot={
+            "guests": [
+                {"guest_id": "G1", "name": "Kumar, Asha"},
+                {"guest_id": "G2", "name": 'He said "Hi"'},
+                {"guest_id": "G3", "name": "Line\nBreak"},
+            ],
+            "tables": [
+                {"table_id": "T1", "name": "Table One"},
+            ],
+        },
+    )
+
+    csv_bytes, _ = generate_seating_csv(plan)
+    csv_str = csv_bytes.decode("utf-8-sig")
+    rows = list(csv.reader(io.StringIO(csv_str, newline="")))
+
+    assert rows == [
+        ["table_id", "table_name", "guest_id", "guest_name"],
+        ["T1", "Table One", "G1", "Kumar, Asha"],
+        ["T1", "Table One", "G2", 'He said "Hi"'],
+        ["T1", "Table One", "G3", "Line\nBreak"],
+    ]
 
 
 def test_generate_seating_csv_missing_snapshot_refs(tmp_path):
