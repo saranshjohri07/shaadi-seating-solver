@@ -1,0 +1,84 @@
+{
+  "Comment": "Run the shaadi-solver Lambda for one optimization job. The solver handler is idempotent and owns all DynamoDB writes.",
+  "StartAt": "InvokeSolver",
+  "TimeoutSeconds": __EXECUTION_TIMEOUT_SECONDS__,
+  "States": {
+    "InvokeSolver": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "__SOLVER_FUNCTION_ARN__",
+        "Payload.$": "$"
+      },
+      "TimeoutSeconds": __TASK_TIMEOUT_SECONDS__,
+      "ResultSelector": {
+        "job_id.$": "$.Payload.job_id",
+        "plan_id.$": "$.Payload.plan_id",
+        "status.$": "$.Payload.status"
+      },
+      "ResultPath": "$.solver",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException",
+            "Lambda.TooManyRequestsException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 3,
+          "BackoffRate": 2.0,
+          "JitterStrategy": "FULL"
+        }
+      ],
+      "Next": "CheckSolverResult"
+    },
+    "CheckSolverResult": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.solver.status",
+          "StringEquals": "completed",
+          "Next": "JobCompleted"
+        },
+        {
+          "Variable": "$.solver.status",
+          "StringEquals": "stale",
+          "Next": "JobStale"
+        },
+        {
+          "Variable": "$.solver.status",
+          "StringEquals": "failed",
+          "Next": "SolverFailed"
+        }
+      ],
+      "Default": "UnexpectedSolverStatus"
+    },
+    "JobCompleted": {
+      "Type": "Succeed",
+      "Output": {
+        "job_id.$": "$.solver.job_id",
+        "plan_id.$": "$.solver.plan_id",
+        "status.$": "$.solver.status"
+      }
+    },
+    "JobStale": {
+      "Type": "Succeed",
+      "Output": {
+        "job_id.$": "$.solver.job_id",
+        "plan_id.$": "$.solver.plan_id",
+        "status.$": "$.solver.status"
+      }
+    },
+    "SolverFailed": {
+      "Type": "Fail",
+      "Error": "SolverFailed",
+      "Cause": "The solver returned status failed. The job is recorded as failed in DynamoDB."
+    },
+    "UnexpectedSolverStatus": {
+      "Type": "Fail",
+      "Error": "UnexpectedSolverStatus",
+      "Cause": "The solver returned a status other than completed, stale, or failed. Check the job record in DynamoDB."
+    }
+  }
+}
