@@ -1,0 +1,5 @@
+﻿name,family_group,rsvp_status,warm_seating,wheelchair_access,preferred_zone
+Shanti Devi,Family 001,confirmed,required,false,
+Rohan Sharma,Family 001,confirmed,none,false,
+Amit Verma,,confirmed,none,true,
+Priya Mehta,,confirmed,none,false,

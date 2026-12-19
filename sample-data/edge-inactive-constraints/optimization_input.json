@@ -1,0 +1,87 @@
+{
+  "event_id": "W001",
+  "event_version": 1,
+  "mode": "generate",
+  "guests": [
+    {
+      "guest_id": "G001",
+      "event_id": "W001",
+      "name": "Confirmed A",
+      "family_group_id": null,
+      "rsvp_status": "confirmed",
+      "requirements": {
+        "warm_seating": "none",
+        "wheelchair_access": false
+      },
+      "preferences": {
+        "preferred_zone": null
+      }
+    },
+    {
+      "guest_id": "G002",
+      "event_id": "W001",
+      "name": "Confirmed B",
+      "family_group_id": null,
+      "rsvp_status": "confirmed",
+      "requirements": {
+        "warm_seating": "none",
+        "wheelchair_access": false
+      },
+      "preferences": {
+        "preferred_zone": null
+      }
+    }
+  ],
+  "tables": [
+    {
+      "table_id": "T001",
+      "event_id": "W001",
+      "name": "Table 1",
+      "capacity": 4,
+      "zone": "normal",
+      "wheelchair_spaces": 0,
+      "position": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "available": true
+    }
+  ],
+  "constraints": [
+    {
+      "constraint_id": "C001",
+      "event_id": "W001",
+      "type": "together",
+      "guest_ids": [
+        "G001",
+        "G003"
+      ],
+      "priority": "mandatory",
+      "weight": 1
+    },
+    {
+      "constraint_id": "C002",
+      "event_id": "W001",
+      "type": "together",
+      "guest_ids": [
+        "G003",
+        "G004"
+      ],
+      "priority": "mandatory",
+      "weight": 1
+    },
+    {
+      "constraint_id": "C003",
+      "event_id": "W001",
+      "type": "separate",
+      "guest_ids": [
+        "G001",
+        "G004"
+      ],
+      "priority": "mandatory",
+      "weight": 1
+    }
+  ],
+  "previous_assignments": [],
+  "locked_assignments": []
+}

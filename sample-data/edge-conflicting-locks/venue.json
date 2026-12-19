@@ -1,0 +1,26 @@
+[
+  {
+    "table_id": "T001",
+    "name": "Table 1",
+    "capacity": 2,
+    "zone": "normal",
+    "wheelchair_spaces": 0,
+    "position": {
+      "x": 0.0,
+      "y": 0.0
+    },
+    "available": true
+  },
+  {
+    "table_id": "T002",
+    "name": "Table 2",
+    "capacity": 2,
+    "zone": "normal",
+    "wheelchair_spaces": 0,
+    "position": {
+      "x": 0.0,
+      "y": 0.0
+    },
+    "available": true
+  }
+]

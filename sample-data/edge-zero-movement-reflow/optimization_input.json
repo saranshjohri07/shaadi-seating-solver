@@ -1,0 +1,67 @@
+{
+  "event_id": "W001",
+  "event_version": 1,
+  "mode": "generate",
+  "guests": [
+    {
+      "guest_id": "G001",
+      "event_id": "W001",
+      "name": "Guest A",
+      "family_group_id": null,
+      "rsvp_status": "confirmed",
+      "requirements": {
+        "warm_seating": "none",
+        "wheelchair_access": false
+      },
+      "preferences": {
+        "preferred_zone": null
+      }
+    },
+    {
+      "guest_id": "G002",
+      "event_id": "W001",
+      "name": "Guest B",
+      "family_group_id": null,
+      "rsvp_status": "confirmed",
+      "requirements": {
+        "warm_seating": "none",
+        "wheelchair_access": false
+      },
+      "preferences": {
+        "preferred_zone": null
+      }
+    },
+    {
+      "guest_id": "G003",
+      "event_id": "W001",
+      "name": "New Guest",
+      "family_group_id": null,
+      "rsvp_status": "confirmed",
+      "requirements": {
+        "warm_seating": "none",
+        "wheelchair_access": false
+      },
+      "preferences": {
+        "preferred_zone": null
+      }
+    }
+  ],
+  "tables": [
+    {
+      "table_id": "T001",
+      "event_id": "W001",
+      "name": "Large Table",
+      "capacity": 3,
+      "zone": "normal",
+      "wheelchair_spaces": 0,
+      "position": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "available": true
+    }
+  ],
+  "constraints": [],
+  "previous_assignments": [],
+  "locked_assignments": []
+}

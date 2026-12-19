@@ -1,0 +1,27 @@
+﻿name,family_group,rsvp_status,warm_seating,wheelchair_access,preferred_zone
+Shanti Devi,Family 001,confirmed,required,false,warm
+Ram Sharma,Family 001,confirmed,required,false,warm
+Priya Sharma,Family 001,confirmed,none,false,warm
+Amit Patel,Family 002,confirmed,none,false,normal
+Neha Patel,Family 002,confirmed,none,false,normal
+Rajesh Gupta,Family 003,confirmed,none,false,normal
+Sunita Gupta,Family 003,confirmed,none,false,normal
+Arjun Gupta,Family 003,confirmed,none,false,normal
+Meera Gupta,Family 003,confirmed,none,false,normal
+Vikram Singh,Family 004,confirmed,none,false,normal
+Pooja Singh,Family 004,confirmed,none,false,normal
+Rahul Singh,Family 004,confirmed,none,false,normal
+Lakshmi Verma,Family 005,confirmed,required,false,warm
+Sanjay Verma,Family 005,confirmed,none,false,normal
+Kavita Verma,Family 005,confirmed,none,false,normal
+Amit Kumar,,confirmed,none,false,draught
+Priya Shah,,confirmed,none,false,draught
+Rohan Mehta,,confirmed,none,false,warm
+Anjali Desai,,confirmed,none,false,draught
+Karan Malhotra,,confirmed,none,false,draught
+Meera Kapoor,,confirmed,none,false,draught
+Dev Jain,,confirmed,none,false,draught
+Isha Agarwal,,confirmed,none,false,normal
+Neel Bhatia,,confirmed,none,false,draught
+Tara Chopra,,confirmed,none,false,warm
+Om Reddy,,confirmed,none,false,normal

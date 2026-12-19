@@ -1,0 +1,999 @@
+[
+  {
+    "constraint_id": "C001",
+    "type": "together",
+    "guest_ids": [
+      "G0301",
+      "G0233"
+    ],
+    "priority": "mandatory",
+    "weight": 1
+  },
+  {
+    "constraint_id": "C002",
+    "type": "together",
+    "guest_ids": [
+      "G0396",
+      "G0032",
+      "G0242"
+    ],
+    "priority": "mandatory",
+    "weight": 1
+  },
+  {
+    "constraint_id": "C003",
+    "type": "together",
+    "guest_ids": [
+      "G0140",
+      "G0331",
+      "G0117"
+    ],
+    "priority": "mandatory",
+    "weight": 1
+  },
+  {
+    "constraint_id": "C004",
+    "type": "together",
+    "guest_ids": [
+      "G0155",
+      "G0311",
+      "G0263"
+    ],
+    "priority": "mandatory",
+    "weight": 1
+  },
+  {
+    "constraint_id": "C005",
+    "type": "together",
+    "guest_ids": [
+      "G0189",
+      "G0373",
+      "G0166"
+    ],
+    "priority": "mandatory",
+    "weight": 1
+  },
+  {
+    "constraint_id": "C006",
+    "type": "together",
+    "guest_ids": [
+      "G0367",
+      "G0325",
+      "G0295"
+    ],
+    "priority": "mandatory",
+    "weight": 1
+  },
+  {
+    "constraint_id": "C007",
+    "type": "together",
+    "guest_ids": [
+      "G0283",
+      "G0359",
+      "G0348"
+    ],
+    "priority": "mandatory",
+    "weight": 1
+  },
+  {
+    "constraint_id": "C008",
+    "type": "together",
+    "guest_ids": [
+      "G0183",
+      "G0340",
+      "G0285"
+    ],
+    "priority": "mandatory",
+    "weight": 1
+  },
+  {
+    "constraint_id": "C009",
+    "type": "together",
+    "guest_ids": [
+      "G0127",
+      "G0273",
+      "G0105"
+    ],
+    "priority": "mandatory",
+    "weight": 1
+  },
+  {
+    "constraint_id": "C010",
+    "type": "together",
+    "guest_ids": [
+      "G0341",
+      "G0290"
+    ],
+    "priority": "mandatory",
+    "weight": 1
+  },
+  {
+    "constraint_id": "C011",
+    "type": "together",
+    "guest_ids": [
+      "G0033",
+      "G0381",
+      "G0039"
+    ],
+    "priority": "mandatory",
+    "weight": 1
+  },
+  {
+    "constraint_id": "C012",
+    "type": "together",
+    "guest_ids": [
+      "G0092",
+      "G0258",
+      "G0374"
+    ],
+    "priority": "mandatory",
+    "weight": 1
+  },
+  {
+    "constraint_id": "C013",
+    "type": "together",
+    "guest_ids": [
+      "G0104",
+      "G0016",
+      "G0306"
+    ],
+    "priority": "mandatory",
+    "weight": 1
+  },
+  {
+    "constraint_id": "C014",
+    "type": "together",
+    "guest_ids": [
+      "G0294",
+      "G0058",
+      "G0175"
+    ],
+    "priority": "mandatory",
+    "weight": 1
+  },
+  {
+    "constraint_id": "C015",
+    "type": "together",
+    "guest_ids": [
+      "G0174",
+      "G0129",
+      "G0269"
+    ],
+    "priority": "mandatory",
+    "weight": 1
+  },
+  {
+    "constraint_id": "C016",
+    "type": "together",
+    "guest_ids": [
+      "G0145",
+      "G0212",
+      "G0071"
+    ],
+    "priority": "mandatory",
+    "weight": 1
+  },
+  {
+    "constraint_id": "C017",
+    "type": "together",
+    "guest_ids": [
+      "G0113",
+      "G0029",
+      "G0186"
+    ],
+    "priority": "mandatory",
+    "weight": 1
+  },
+  {
+    "constraint_id": "C018",
+    "type": "together",
+    "guest_ids": [
+      "G0040",
+      "G0046",
+      "G0020"
+    ],
+    "priority": "mandatory",
+    "weight": 1
+  },
+  {
+    "constraint_id": "C019",
+    "type": "together",
+    "guest_ids": [
+      "G0097",
+      "G0228",
+      "G0149"
+    ],
+    "priority": "mandatory",
+    "weight": 1
+  },
+  {
+    "constraint_id": "C020",
+    "type": "together",
+    "guest_ids": [
+      "G0004",
+      "G0366",
+      "G0251"
+    ],
+    "priority": "mandatory",
+    "weight": 1
+  },
+  {
+    "constraint_id": "C021",
+    "type": "together",
+    "guest_ids": [
+      "G0142",
+      "G0171",
+      "G0271"
+    ],
+    "priority": "mandatory",
+    "weight": 1
+  },
+  {
+    "constraint_id": "C022",
+    "type": "together",
+    "guest_ids": [
+      "G0354",
+      "G0115",
+      "G0191"
+    ],
+    "priority": "mandatory",
+    "weight": 1
+  },
+  {
+    "constraint_id": "C023",
+    "type": "together",
+    "guest_ids": [
+      "G0392",
+      "G0346",
+      "G0162"
+    ],
+    "priority": "mandatory",
+    "weight": 1
+  },
+  {
+    "constraint_id": "C024",
+    "type": "together",
+    "guest_ids": [
+      "G0276",
+      "G0041",
+      "G0281"
+    ],
+    "priority": "mandatory",
+    "weight": 1
+  },
+  {
+    "constraint_id": "C025",
+    "type": "together",
+    "guest_ids": [
+      "G0249",
+      "G0076",
+      "G0342"
+    ],
+    "priority": "mandatory",
+    "weight": 1
+  },
+  {
+    "constraint_id": "C001",
+    "type": "separate",
+    "guest_ids": [
+      "G0147",
+      "G0382"
+    ],
+    "priority": "mandatory",
+    "weight": 1
+  },
+  {
+    "constraint_id": "C002",
+    "type": "separate",
+    "guest_ids": [
+      "G0294",
+      "G0152"
+    ],
+    "priority": "mandatory",
+    "weight": 1
+  },
+  {
+    "constraint_id": "C003",
+    "type": "separate",
+    "guest_ids": [
+      "G0151",
+      "G0115"
+    ],
+    "priority": "mandatory",
+    "weight": 1
+  },
+  {
+    "constraint_id": "C004",
+    "type": "separate",
+    "guest_ids": [
+      "G0112",
+      "G0078"
+    ],
+    "priority": "mandatory",
+    "weight": 1
+  },
+  {
+    "constraint_id": "C005",
+    "type": "separate",
+    "guest_ids": [
+      "G0234",
+      "G0068"
+    ],
+    "priority": "mandatory",
+    "weight": 1
+  },
+  {
+    "constraint_id": "C006",
+    "type": "separate",
+    "guest_ids": [
+      "G0076",
+      "G0171"
+    ],
+    "priority": "mandatory",
+    "weight": 1
+  },
+  {
+    "constraint_id": "C007",
+    "type": "separate",
+    "guest_ids": [
+      "G0144",
+      "G0039"
+    ],
+    "priority": "mandatory",
+    "weight": 1
+  },
+  {
+    "constraint_id": "C008",
+    "type": "separate",
+    "guest_ids": [
+      "G0367",
+      "G0384"
+    ],
+    "priority": "mandatory",
+    "weight": 1
+  },
+  {
+    "constraint_id": "C009",
+    "type": "separate",
+    "guest_ids": [
+      "G0094",
+      "G0083"
+    ],
+    "priority": "mandatory",
+    "weight": 1
+  },
+  {
+    "constraint_id": "C010",
+    "type": "separate",
+    "guest_ids": [
+      "G0263",
+      "G0260"
+    ],
+    "priority": "mandatory",
+    "weight": 1
+  },
+  {
+    "constraint_id": "C011",
+    "type": "separate",
+    "guest_ids": [
+      "G0346",
+      "G0340"
+    ],
+    "priority": "mandatory",
+    "weight": 1
+  },
+  {
+    "constraint_id": "C012",
+    "type": "separate",
+    "guest_ids": [
+      "G0277",
+      "G0303"
+    ],
+    "priority": "mandatory",
+    "weight": 1
+  },
+  {
+    "constraint_id": "C013",
+    "type": "separate",
+    "guest_ids": [
+      "G0112",
+      "G0396"
+    ],
+    "priority": "mandatory",
+    "weight": 1
+  },
+  {
+    "constraint_id": "C014",
+    "type": "separate",
+    "guest_ids": [
+      "G0119",
+      "G0372"
+    ],
+    "priority": "mandatory",
+    "weight": 1
+  },
+  {
+    "constraint_id": "C015",
+    "type": "separate",
+    "guest_ids": [
+      "G0033",
+      "G0065"
+    ],
+    "priority": "mandatory",
+    "weight": 1
+  },
+  {
+    "constraint_id": "C016",
+    "type": "separate",
+    "guest_ids": [
+      "G0060",
+      "G0340"
+    ],
+    "priority": "mandatory",
+    "weight": 1
+  },
+  {
+    "constraint_id": "C017",
+    "type": "separate",
+    "guest_ids": [
+      "G0332",
+      "G0281"
+    ],
+    "priority": "mandatory",
+    "weight": 1
+  },
+  {
+    "constraint_id": "C018",
+    "type": "separate",
+    "guest_ids": [
+      "G0264",
+      "G0106"
+    ],
+    "priority": "mandatory",
+    "weight": 1
+  },
+  {
+    "constraint_id": "C019",
+    "type": "separate",
+    "guest_ids": [
+      "G0379",
+      "G0134"
+    ],
+    "priority": "mandatory",
+    "weight": 1
+  },
+  {
+    "constraint_id": "C020",
+    "type": "separate",
+    "guest_ids": [
+      "G0380",
+      "G0016"
+    ],
+    "priority": "mandatory",
+    "weight": 1
+  },
+  {
+    "constraint_id": "C001",
+    "type": "together",
+    "guest_ids": [
+      "G0379",
+      "G0271",
+      "G0318"
+    ],
+    "priority": "preferred",
+    "weight": 4
+  },
+  {
+    "constraint_id": "C002",
+    "type": "together",
+    "guest_ids": [
+      "G0229",
+      "G0165"
+    ],
+    "priority": "preferred",
+    "weight": 3
+  },
+  {
+    "constraint_id": "C003",
+    "type": "together",
+    "guest_ids": [
+      "G0244",
+      "G0180"
+    ],
+    "priority": "preferred",
+    "weight": 5
+  },
+  {
+    "constraint_id": "C004",
+    "type": "together",
+    "guest_ids": [
+      "G0219",
+      "G0130",
+      "G0376",
+      "G0209"
+    ],
+    "priority": "preferred",
+    "weight": 3
+  },
+  {
+    "constraint_id": "C005",
+    "type": "together",
+    "guest_ids": [
+      "G0106",
+      "G0356",
+      "G0043",
+      "G0144"
+    ],
+    "priority": "preferred",
+    "weight": 1
+  },
+  {
+    "constraint_id": "C006",
+    "type": "together",
+    "guest_ids": [
+      "G0351",
+      "G0182",
+      "G0329"
+    ],
+    "priority": "preferred",
+    "weight": 4
+  },
+  {
+    "constraint_id": "C007",
+    "type": "together",
+    "guest_ids": [
+      "G0119",
+      "G0117",
+      "G0266"
+    ],
+    "priority": "preferred",
+    "weight": 4
+  },
+  {
+    "constraint_id": "C008",
+    "type": "together",
+    "guest_ids": [
+      "G0367",
+      "G0155"
+    ],
+    "priority": "preferred",
+    "weight": 1
+  },
+  {
+    "constraint_id": "C009",
+    "type": "together",
+    "guest_ids": [
+      "G0064",
+      "G0125"
+    ],
+    "priority": "preferred",
+    "weight": 5
+  },
+  {
+    "constraint_id": "C010",
+    "type": "together",
+    "guest_ids": [
+      "G0231",
+      "G0133",
+      "G0047"
+    ],
+    "priority": "preferred",
+    "weight": 4
+  },
+  {
+    "constraint_id": "C011",
+    "type": "together",
+    "guest_ids": [
+      "G0289",
+      "G0380",
+      "G0193"
+    ],
+    "priority": "preferred",
+    "weight": 1
+  },
+  {
+    "constraint_id": "C012",
+    "type": "together",
+    "guest_ids": [
+      "G0209",
+      "G0292",
+      "G0064",
+      "G0205"
+    ],
+    "priority": "preferred",
+    "weight": 4
+  },
+  {
+    "constraint_id": "C013",
+    "type": "together",
+    "guest_ids": [
+      "G0206",
+      "G0050"
+    ],
+    "priority": "preferred",
+    "weight": 4
+  },
+  {
+    "constraint_id": "C014",
+    "type": "together",
+    "guest_ids": [
+      "G0151",
+      "G0175",
+      "G0328",
+      "G0343"
+    ],
+    "priority": "preferred",
+    "weight": 3
+  },
+  {
+    "constraint_id": "C015",
+    "type": "together",
+    "guest_ids": [
+      "G0016",
+      "G0004"
+    ],
+    "priority": "preferred",
+    "weight": 1
+  },
+  {
+    "constraint_id": "C016",
+    "type": "together",
+    "guest_ids": [
+      "G0087",
+      "G0157"
+    ],
+    "priority": "preferred",
+    "weight": 1
+  },
+  {
+    "constraint_id": "C017",
+    "type": "together",
+    "guest_ids": [
+      "G0292",
+      "G0163",
+      "G0171",
+      "G0093"
+    ],
+    "priority": "preferred",
+    "weight": 5
+  },
+  {
+    "constraint_id": "C018",
+    "type": "together",
+    "guest_ids": [
+      "G0011",
+      "G0273",
+      "G0145",
+      "G0255"
+    ],
+    "priority": "preferred",
+    "weight": 4
+  },
+  {
+    "constraint_id": "C019",
+    "type": "together",
+    "guest_ids": [
+      "G0239",
+      "G0138",
+      "G0209"
+    ],
+    "priority": "preferred",
+    "weight": 4
+  },
+  {
+    "constraint_id": "C020",
+    "type": "together",
+    "guest_ids": [
+      "G0036",
+      "G0297",
+      "G0082"
+    ],
+    "priority": "preferred",
+    "weight": 5
+  },
+  {
+    "constraint_id": "C021",
+    "type": "together",
+    "guest_ids": [
+      "G0002",
+      "G0014",
+      "G0239"
+    ],
+    "priority": "preferred",
+    "weight": 4
+  },
+  {
+    "constraint_id": "C022",
+    "type": "together",
+    "guest_ids": [
+      "G0195",
+      "G0346"
+    ],
+    "priority": "preferred",
+    "weight": 2
+  },
+  {
+    "constraint_id": "C023",
+    "type": "together",
+    "guest_ids": [
+      "G0349",
+      "G0114"
+    ],
+    "priority": "preferred",
+    "weight": 3
+  },
+  {
+    "constraint_id": "C024",
+    "type": "together",
+    "guest_ids": [
+      "G0106",
+      "G0338",
+      "G0166",
+      "G0311"
+    ],
+    "priority": "preferred",
+    "weight": 1
+  },
+  {
+    "constraint_id": "C025",
+    "type": "together",
+    "guest_ids": [
+      "G0139",
+      "G0174"
+    ],
+    "priority": "preferred",
+    "weight": 4
+  },
+  {
+    "constraint_id": "C026",
+    "type": "together",
+    "guest_ids": [
+      "G0251",
+      "G0208"
+    ],
+    "priority": "preferred",
+    "weight": 2
+  },
+  {
+    "constraint_id": "C027",
+    "type": "together",
+    "guest_ids": [
+      "G0035",
+      "G0009"
+    ],
+    "priority": "preferred",
+    "weight": 2
+  },
+  {
+    "constraint_id": "C028",
+    "type": "together",
+    "guest_ids": [
+      "G0316",
+      "G0002",
+      "G0187"
+    ],
+    "priority": "preferred",
+    "weight": 1
+  },
+  {
+    "constraint_id": "C029",
+    "type": "together",
+    "guest_ids": [
+      "G0308",
+      "G0131",
+      "G0331"
+    ],
+    "priority": "preferred",
+    "weight": 5
+  },
+  {
+    "constraint_id": "C030",
+    "type": "together",
+    "guest_ids": [
+      "G0282",
+      "G0167"
+    ],
+    "priority": "preferred",
+    "weight": 4
+  },
+  {
+    "constraint_id": "C031",
+    "type": "separate",
+    "guest_ids": [
+      "G0263",
+      "G0003"
+    ],
+    "priority": "preferred",
+    "weight": 5
+  },
+  {
+    "constraint_id": "C032",
+    "type": "separate",
+    "guest_ids": [
+      "G0063",
+      "G0328"
+    ],
+    "priority": "preferred",
+    "weight": 1
+  },
+  {
+    "constraint_id": "C033",
+    "type": "separate",
+    "guest_ids": [
+      "G0008",
+      "G0357"
+    ],
+    "priority": "preferred",
+    "weight": 1
+  },
+  {
+    "constraint_id": "C034",
+    "type": "separate",
+    "guest_ids": [
+      "G0347",
+      "G0061"
+    ],
+    "priority": "preferred",
+    "weight": 5
+  },
+  {
+    "constraint_id": "C035",
+    "type": "separate",
+    "guest_ids": [
+      "G0057",
+      "G0273"
+    ],
+    "priority": "preferred",
+    "weight": 2
+  },
+  {
+    "constraint_id": "C036",
+    "type": "separate",
+    "guest_ids": [
+      "G0098",
+      "G0396"
+    ],
+    "priority": "preferred",
+    "weight": 2
+  },
+  {
+    "constraint_id": "C037",
+    "type": "separate",
+    "guest_ids": [
+      "G0222",
+      "G0223"
+    ],
+    "priority": "preferred",
+    "weight": 1
+  },
+  {
+    "constraint_id": "C038",
+    "type": "separate",
+    "guest_ids": [
+      "G0034",
+      "G0014"
+    ],
+    "priority": "preferred",
+    "weight": 5
+  },
+  {
+    "constraint_id": "C039",
+    "type": "separate",
+    "guest_ids": [
+      "G0234",
+      "G0080"
+    ],
+    "priority": "preferred",
+    "weight": 5
+  },
+  {
+    "constraint_id": "C040",
+    "type": "separate",
+    "guest_ids": [
+      "G0287",
+      "G0066"
+    ],
+    "priority": "preferred",
+    "weight": 5
+  },
+  {
+    "constraint_id": "C041",
+    "type": "separate",
+    "guest_ids": [
+      "G0098",
+      "G0073"
+    ],
+    "priority": "preferred",
+    "weight": 2
+  },
+  {
+    "constraint_id": "C042",
+    "type": "separate",
+    "guest_ids": [
+      "G0315",
+      "G0291"
+    ],
+    "priority": "preferred",
+    "weight": 3
+  },
+  {
+    "constraint_id": "C043",
+    "type": "separate",
+    "guest_ids": [
+      "G0006",
+      "G0280"
+    ],
+    "priority": "preferred",
+    "weight": 2
+  },
+  {
+    "constraint_id": "C044",
+    "type": "separate",
+    "guest_ids": [
+      "G0023",
+      "G0157"
+    ],
+    "priority": "preferred",
+    "weight": 5
+  },
+  {
+    "constraint_id": "C045",
+    "type": "separate",
+    "guest_ids": [
+      "G0043",
+      "G0040"
+    ],
+    "priority": "preferred",
+    "weight": 5
+  },
+  {
+    "constraint_id": "C046",
+    "type": "separate",
+    "guest_ids": [
+      "G0037",
+      "G0166"
+    ],
+    "priority": "preferred",
+    "weight": 5
+  },
+  {
+    "constraint_id": "C047",
+    "type": "separate",
+    "guest_ids": [
+      "G0150",
+      "G0398"
+    ],
+    "priority": "preferred",
+    "weight": 5
+  },
+  {
+    "constraint_id": "C048",
+    "type": "separate",
+    "guest_ids": [
+      "G0391",
+      "G0146"
+    ],
+    "priority": "preferred",
+    "weight": 2
+  },
+  {
+    "constraint_id": "C049",
+    "type": "separate",
+    "guest_ids": [
+      "G0010",
+      "G0321"
+    ],
+    "priority": "preferred",
+    "weight": 3
+  },
+  {
+    "constraint_id": "C050",
+    "type": "separate",
+    "guest_ids": [
+      "G0218",
+      "G0189"
+    ],
+    "priority": "preferred",
+    "weight": 2
+  }
+]

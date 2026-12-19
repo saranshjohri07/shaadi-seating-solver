@@ -1,0 +1,98 @@
+[
+  {
+    "table_id": "T001",
+    "name": "Warm Table 1",
+    "capacity": 10,
+    "zone": "warm",
+    "wheelchair_spaces": 2,
+    "position": {
+      "x": 0.0,
+      "y": 0.0
+    },
+    "available": true
+  },
+  {
+    "table_id": "T002",
+    "name": "Warm Table 2",
+    "capacity": 10,
+    "zone": "warm",
+    "wheelchair_spaces": 1,
+    "position": {
+      "x": 0.0,
+      "y": 0.0
+    },
+    "available": true
+  },
+  {
+    "table_id": "T003",
+    "name": "Warm Table 3",
+    "capacity": 10,
+    "zone": "warm",
+    "wheelchair_spaces": 1,
+    "position": {
+      "x": 0.0,
+      "y": 0.0
+    },
+    "available": true
+  },
+  {
+    "table_id": "T004",
+    "name": "Normal Table 1",
+    "capacity": 10,
+    "zone": "normal",
+    "wheelchair_spaces": 2,
+    "position": {
+      "x": 0.0,
+      "y": 0.0
+    },
+    "available": true
+  },
+  {
+    "table_id": "T005",
+    "name": "Normal Table 2",
+    "capacity": 10,
+    "zone": "normal",
+    "wheelchair_spaces": 1,
+    "position": {
+      "x": 0.0,
+      "y": 0.0
+    },
+    "available": true
+  },
+  {
+    "table_id": "T006",
+    "name": "Normal Table 3",
+    "capacity": 8,
+    "zone": "normal",
+    "wheelchair_spaces": 1,
+    "position": {
+      "x": 0.0,
+      "y": 0.0
+    },
+    "available": true
+  },
+  {
+    "table_id": "T007",
+    "name": "Normal Table 4",
+    "capacity": 8,
+    "zone": "normal",
+    "wheelchair_spaces": 1,
+    "position": {
+      "x": 0.0,
+      "y": 0.0
+    },
+    "available": true
+  },
+  {
+    "table_id": "T008",
+    "name": "Draught Table 1",
+    "capacity": 8,
+    "zone": "draught",
+    "wheelchair_spaces": 1,
+    "position": {
+      "x": 0.0,
+      "y": 0.0
+    },
+    "available": true
+  }
+]

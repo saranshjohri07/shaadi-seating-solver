@@ -1,0 +1,7 @@
+{
+  "total_guests": 2,
+  "confirmed_guests": 2,
+  "locked_assignments": 2,
+  "expected_solver_status": "INFEASIBLE",
+  "blocker": "conflicting_locks_with_together"
+}

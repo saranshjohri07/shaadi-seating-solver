@@ -1,0 +1,4 @@
+﻿name,family_group,rsvp_status,warm_seating,wheelchair_access,preferred_zone
+Elder One,,confirmed,required,false,
+Elder Two,,confirmed,required,false,
+Elder Three,,confirmed,required,false,

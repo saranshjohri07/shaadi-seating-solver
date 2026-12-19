@@ -1,0 +1,6 @@
+{
+  "total_guests": 2,
+  "confirmed_guests": 2,
+  "locked_assignments": 1,
+  "expected_solver_status": "OPTIMAL"
+}

@@ -1,0 +1,7 @@
+{
+  "total_guests": 2,
+  "confirmed_guests": 2,
+  "locked_assignments": 1,
+  "expected_solver_status": "INFEASIBLE",
+  "blocker": "locked_to_ineligible_table"
+}

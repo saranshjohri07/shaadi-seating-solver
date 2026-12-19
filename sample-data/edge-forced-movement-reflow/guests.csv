@@ -1,0 +1,4 @@
+﻿name,family_group,rsvp_status,warm_seating,wheelchair_access,preferred_zone
+Warm Guest A,,confirmed,required,false,
+Warm Guest B,,confirmed,required,false,
+New Warm Guest,,confirmed,required,false,

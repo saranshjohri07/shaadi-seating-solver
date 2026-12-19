@@ -1,0 +1,15 @@
+{
+  "total_guests": 200,
+  "confirmed_guests": 180,
+  "pending_guests": 12,
+  "declined_guests": 8,
+  "total_tables": 32,
+  "available_tables": 32,
+  "total_capacity": 292,
+  "warm_capacity": 90,
+  "wheelchair_spaces": 34,
+  "mandatory_constraints": 25,
+  "preferred_constraints": 25,
+  "expected_solver_status": "OPTIMAL",
+  "expected_preference_score": null
+}

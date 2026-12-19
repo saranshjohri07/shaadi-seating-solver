@@ -1,0 +1,14 @@
+[
+  {
+    "table_id": "T001",
+    "name": "Small Table",
+    "capacity": 2,
+    "zone": "normal",
+    "wheelchair_spaces": 0,
+    "position": {
+      "x": 0.0,
+      "y": 0.0
+    },
+    "available": true
+  }
+]

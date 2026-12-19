@@ -1,0 +1,8 @@
+{
+  "total_guests": 3,
+  "confirmed_guests": 3,
+  "warm_required": 3,
+  "warm_capacity": 2,
+  "expected_solver_status": "INFEASIBLE",
+  "blocker": "insufficient_warm_seating"
+}
