@@ -20,7 +20,7 @@ from app.core.config import settings
 async def lambda_lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     """
     Lambda-specific lifespan that skips database initialization.
-    
+
     In Lambda, we don't initialize the database for health checks.
     The solver Lambda will handle its own database connections separately.
     """
@@ -30,7 +30,7 @@ async def lambda_lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
 
 def create_lambda_app() -> FastAPI:
     """Create a minimal FastAPI app for Lambda health checks."""
-    
+
     app = FastAPI(
         title=settings.app_name,
         version="0.1.0",
@@ -39,11 +39,11 @@ def create_lambda_app() -> FastAPI:
         redoc_url=None,
         openapi_url=None,
     )
-    
+
     @app.get("/api/health")
     def health_check():
         """Health check endpoint for Lambda.
-        
+
         Returns basic health status without database dependency.
         This matches the existing health endpoint contract.
         """
@@ -52,7 +52,7 @@ def create_lambda_app() -> FastAPI:
             "app": settings.app_name,
             "environment": settings.app_env,
         }
-    
+
     return app
 
 
