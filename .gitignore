@@ -43,3 +43,6 @@ DEVELOPER_1_TASKS.md
 DEVELOPER_2_TASKS.md
 BACKEND_SPECIFICATION (1).md
 AGENTS.md
+# Temporary editor and Python build files
+*.swp
+__pycache__/
