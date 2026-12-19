@@ -8,7 +8,7 @@ from typing import Any
 import boto3
 from boto3.dynamodb.types import TypeDeserializer, TypeSerializer
 
-from app.core.config import settings
+from app.core.config import Settings, settings
 
 
 @lru_cache(maxsize=1)
@@ -53,8 +53,10 @@ def plan_meta_sk(plan_id: str) -> str:
 
 
 def _part_number(number: int) -> str:
-    if not 0 <= number <= 999999:
-        raise ValueError("Part number must be between 0 and 999999.")
+    if not isinstance(number, int) or isinstance(number, bool):
+        raise TypeError("Part number must be an integer.")
+    if not 1 <= number <= 999999:
+        raise ValueError("Part number must be between 1 and 999999.")
     return f"{number:06d}"
 
 
@@ -202,3 +204,61 @@ def transact_write(
         request["ClientRequestToken"] = client_request_token
 
     return client.transact_write_items(**request)
+
+
+
+def to_json_compatible(value: Any) -> Any:
+    """Convert DynamoDB Decimal values for JSON-facing DTOs."""
+    if isinstance(value, Decimal):
+        if not value.is_finite():
+            raise ValueError("Non-finite Decimal is not JSON-compatible.")
+        if value == value.to_integral_value():
+            return int(value)
+        return float(value)
+
+    if isinstance(value, dict):
+        return {
+            key: to_json_compatible(item)
+            for key, item in value.items()
+        }
+
+    if isinstance(value, (list, tuple)):
+        return [to_json_compatible(item) for item in value]
+
+    if value is None or isinstance(value, (str, int, float, bool)):
+        return value
+
+    raise TypeError(f"Unsupported JSON value: {type(value).__name__}")
+
+
+def create_test_tables(
+    client,
+    config: Settings | None = None,
+) -> None:
+    """Create the shared table schema using an injected test client.
+
+    Intended for isolated Moto fixtures, never live AWS provisioning.
+    """
+    config = config or settings
+
+    table_names = (
+        config.events_table,
+        config.constraints_table,
+        config.jobs_table,
+        config.plans_table,
+        config.snapshots_table,
+    )
+
+    for table_name in table_names:
+        client.create_table(
+            TableName=table_name,
+            AttributeDefinitions=[
+                {"AttributeName": "pk", "AttributeType": "S"},
+                {"AttributeName": "sk", "AttributeType": "S"},
+            ],
+            KeySchema=[
+                {"AttributeName": "pk", "KeyType": "HASH"},
+                {"AttributeName": "sk", "KeyType": "RANGE"},
+            ],
+            BillingMode="PAY_PER_REQUEST",
+        )
