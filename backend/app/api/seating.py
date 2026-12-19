@@ -19,6 +19,7 @@ from app.schemas.seating import (
     ValidateRequest,
 )
 from app.services import seating_service
+from app.services.export_service import generate_seating_csv
 from app.services.seating_service import get_job_executor
 
 router = APIRouter(prefix="/api/events", tags=["seating"])
@@ -163,4 +164,44 @@ def get_plan_diff(
 ) -> PlanDiff:
     return seating_service.get_plan_diff(
         db, event_id, plan_id, previous_plan_id
+    )
+
+
+@router.get(
+    "/{event_id}/plans/{plan_id}/export",
+)
+def export_plan(
+    event_id: str,
+    plan_id: str,
+    db: DbSession,
+):
+    """Export a finalized seating plan as CSV.
+
+    Returns 404 if plan not found or cross-event.
+    Returns 409 if plan is outdated, invalid, or not finalized.
+    """
+    plan = seating_service.get_plan(db, event_id, plan_id)
+
+    # Check plan is current (input_version matches event version)
+    if plan.outdated:
+        from app.core.exceptions import DomainError
+        raise DomainError("Plan is outdated", 409)
+
+    # Check plan is valid
+    if not plan.validation_report.valid:
+        from app.core.exceptions import DomainError
+        raise DomainError("Plan is invalid and cannot be exported", 409)
+
+    # Check plan is finalized
+    if plan.status != "finalized":
+        from app.core.exceptions import DomainError
+        raise DomainError("Only finalized plans can be exported", 409)
+
+    csv_bytes, filename = generate_seating_csv(plan)
+
+    from fastapi.responses import Response
+    return Response(
+        content=csv_bytes,
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
     )
