@@ -163,6 +163,44 @@ def test_full_cloud_api_lifecycle(api):
     assert final.json()["status"] == "finalized"
     assert client.post(locked_path + "/finalize", json={"event_version": version}).json() == final.json()
     assert client.get(base + "/plans/latest-finalized").json() == final.json()
+
+    # Finalized plans cannot be edited.
+    before = client.get(base + "/plans").json()
+
+    assigned_table = next(
+        item["table_id"]
+        for item in final.json()["assignments"]
+        if item["guest_id"] == guest_ids[2]
+    )
+    target_table = next(
+        table_id for table_id in table_ids
+        if table_id != assigned_table
+    )
+
+    rejected_move = client.post(
+        locked_path + "/moves",
+        json={
+            "guest_id": guest_ids[2],
+            "table_id": target_table,
+            "event_version": version,
+        },
+    )
+    assert rejected_move.status_code == 409
+
+    for guest_id, locked in (
+        (guest_ids[2], True),
+        (guest_ids[0], False),
+    ):
+        rejected_lock = client.patch(
+            locked_path + f"/assignments/{guest_id}/lock",
+            json={"locked": locked, "event_version": version},
+        )
+        assert rejected_lock.status_code == 409
+
+    assert client.get(base + "/plans").json() == before
+    assert client.get(base).json()["version"] == version
+    assert client.get(locked_path).json() == final.json()
+
     csv = client.get(locked_path + "/export")
     assert csv.status_code == 200
     assert len(csv.text.strip().splitlines()) == 5

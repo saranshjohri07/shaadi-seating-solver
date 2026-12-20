@@ -312,6 +312,8 @@ def _derive(plan, check, operation: str) -> SeatingPlanDetail:
 
 def apply_move(event_id: str, plan_id: str, request: MoveRequest) -> SeatingPlanDetail:
     plan = _current(event_id, plan_id, request.event_version)
+    if plan.status == "finalized":
+        raise DomainError("Plan is finalized and cannot be edited", 409)
     data = shared._input_from_plan(plan, plan.assignments)
     return _derive(
         plan, validate_manual_move(data, plan.assignments, request.guest_id, request.table_id),
@@ -323,6 +325,8 @@ def change_lock(
     event_id: str, plan_id: str, guest_id: str, request: LockChangeRequest
 ) -> SeatingPlanDetail:
     plan = _current(event_id, plan_id, request.event_version)
+    if plan.status == "finalized":
+        raise DomainError("Plan is finalized and cannot be edited", 409)
     data = shared._input_from_plan(plan, plan.assignments)
     return _derive(
         plan, validate_lock_change(data, plan.assignments, guest_id, locked=request.locked),

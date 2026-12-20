@@ -509,11 +509,15 @@ def apply_move(
     event = _get_event_or_404(db, event_id)
     plan = _get_plan_or_404(db, event_id, plan_id)
     _check_plan_current(plan, event.version, request.event_version)
+    if plan.status == "finalized":
+        raise DomainError("Plan is finalized and cannot be edited", 409)
     _lock_current_version(db, event_id, event.version)
 
     event = _get_event_or_404(db, event_id)
     plan = _get_plan_or_404(db, event_id, plan_id)
     _check_plan_current(plan, event.version, request.event_version)
+    if plan.status == "finalized":
+        raise DomainError("Plan is finalized and cannot be edited", 409)
 
     assignments = _plan_assignments(db, event_id, plan.plan_id)
     data = _input_from_plan(plan, assignments)
@@ -554,11 +558,15 @@ def change_lock(
     event = _get_event_or_404(db, event_id)
     plan = _get_plan_or_404(db, event_id, plan_id)
     _check_plan_current(plan, event.version, request.event_version)
+    if plan.status == "finalized":
+        raise DomainError("Plan is finalized and cannot be edited", 409)
     _lock_current_version(db, event_id, event.version)
 
     event = _get_event_or_404(db, event_id)
     plan = _get_plan_or_404(db, event_id, plan_id)
     _check_plan_current(plan, event.version, request.event_version)
+    if plan.status == "finalized":
+        raise DomainError("Plan is finalized and cannot be edited", 409)
 
     assignments = _plan_assignments(db, event_id, plan.plan_id)
     data = _input_from_plan(plan, assignments)
