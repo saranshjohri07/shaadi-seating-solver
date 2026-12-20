@@ -134,7 +134,7 @@ function SeatingWorkspace({ event }: { event: WeddingEvent }) {
   });
 
   const readinessQuery = useQuery({
-    queryKey: ["events", event.event_id, "readiness", event.version] as const,
+    queryKey: queryKeys.readiness(event.event_id, event.version),
     queryFn: () =>
       validateEventReadiness(event.event_id, { event_version: event.version }),
     retry: false,
@@ -282,10 +282,13 @@ function SeatingWorkspace({ event }: { event: WeddingEvent }) {
     onError: async (err) => {
       setPlanActionError(getErrorMessage(err));
       if (err instanceof ApiError && err.isConflict) {
-        await Promise.all([
-          queryClient.invalidateQueries({ queryKey: queryKeys.events }),
-          invalidateAfterPlanChange(event.event_id, effectivePlanId),
-        ]);
+        try {
+          const freshEvent = await getEvent(event.event_id);
+          queryClient.setQueryData(queryKeys.event(event.event_id), freshEvent);
+        } catch {
+          // Keep going with plan refresh even if event refetch fails.
+        }
+        await invalidateAfterPlanChange(event.event_id, effectivePlanId).catch(() => {});
       }
     },
   });
@@ -682,7 +685,7 @@ function SeatingWorkspace({ event }: { event: WeddingEvent }) {
       {/* Plan History + Detail */}
       {plansQuery.isPending ? (
         <LoadingState label="Loading saved seating plans…" cards={3} />
-      ) : plansQuery.isError ? (
+      ) : plansQuery.isError && !plansQuery.data ? (
         <ErrorState
           title="Unable to load seating plans"
           message={getErrorMessage(plansQuery.error)}
@@ -712,7 +715,7 @@ function SeatingWorkspace({ event }: { event: WeddingEvent }) {
 
           {planDetailQuery.isPending ? (
             <LoadingState label="Loading seating plan snapshot…" cards={3} />
-          ) : planDetailQuery.isError ? (
+          ) : planDetailQuery.isError && !planDetailQuery.data ? (
             <ErrorState
               title="Unable to load seating plan details"
               message={getErrorMessage(planDetailQuery.error)}

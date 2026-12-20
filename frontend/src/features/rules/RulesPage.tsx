@@ -1,4 +1,4 @@
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   AlertTriangle,
   CheckCircle2,
@@ -75,6 +75,7 @@ function serializeRulesForDiff(rules: StagedRule[]): string {
 
 export function RulesPage() {
   const event = useOutletContext<WeddingEvent>();
+  const queryClient = useQueryClient();
   const { pushToast } = useToast();
   const { invalidateAfterConstraintsMutation, invalidateAfterEventMetadataChange } =
     useEventInvalidation();
@@ -153,7 +154,8 @@ export function RulesPage() {
       setDraft(null);
       setReadiness(null);
       setValidateError(null);
-      await invalidateAfterConstraintsMutation(event.event_id);
+      queryClient.setQueryData(queryKeys.constraints(event.event_id), saved);
+      void invalidateAfterConstraintsMutation(event.event_id).catch(() => {});
       pushToast(
         `Seating rules saved (${formatCount(saved.length)} ${saved.length === 1 ? "rule" : "rules"}).`,
         "success",
@@ -315,7 +317,7 @@ export function RulesPage() {
 
       {isLoading ? (
         <LoadingState label="Loading seating rules…" cards={3} />
-      ) : loadError ? (
+      ) : loadError && (!constraintsQuery.data || !guestsQuery.data) ? (
         <ErrorState
           title="Unable to load seating rules"
           message={getErrorMessage(loadError)}

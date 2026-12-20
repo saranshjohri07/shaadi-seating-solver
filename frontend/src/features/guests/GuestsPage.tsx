@@ -314,7 +314,7 @@ export function GuestsPage() {
 
       {guestsQuery.isPending ? (
         <LoadingState label="Loading guests…" cards={3} />
-      ) : guestsQuery.isError ? (
+      ) : guestsQuery.isError && !guestsQuery.data ? (
         <ErrorState
           title="Unable to load guests"
           message={getErrorMessage(guestsQuery.error)}
@@ -505,6 +505,7 @@ export function GuestsPage() {
         open={importOpen}
         onClose={() => setImportOpen(false)}
         eventId={event.event_id}
+        families={families}
       />
 
       <ConfirmDialog

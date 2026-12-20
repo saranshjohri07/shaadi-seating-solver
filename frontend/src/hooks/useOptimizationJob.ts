@@ -21,7 +21,7 @@ const MAX_POLL_ATTEMPTS = 60;
 const MAX_TRANSIENT_POLL_ERRORS = 3;
 
 function getPollDelayMs(attempt: number): number {
-  if (attempt <= 4) return 1200;
+  if (attempt <= 4) return 1000;
   if (attempt <= 12) return 2000;
   return 3000;
 }
