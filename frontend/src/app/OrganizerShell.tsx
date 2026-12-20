@@ -6,7 +6,6 @@ import {
   LayoutGrid,
   Menu,
   Scale,
-  Smartphone,
   Users,
   WifiOff,
   X,
@@ -19,6 +18,7 @@ import { getHealth } from "../api/health";
 import { Badge } from "../components/Badge";
 import { BrandMark } from "../components/BrandMark";
 import { Button } from "../components/Button";
+import { RoleSwitcher } from "../components/RoleSwitcher";
 import { ErrorState, LoadingState } from "../components/StatePanel";
 import { queryKeys } from "../hooks/queryKeys";
 import { getErrorMessage } from "../lib/format";
@@ -123,20 +123,12 @@ export function OrganizerShell() {
 
         <div className="org-sidebar__footer">
           <Link
-            to="/"
+            to="/organizer"
             onClick={() => setSidebarOpen(false)}
             className="btn btn--secondary btn--sm btn--block"
           >
             <ArrowLeft size={14} aria-hidden="true" />
             <span>All weddings</span>
-          </Link>
-          <Link
-            to="/guest"
-            onClick={() => setSidebarOpen(false)}
-            className="btn btn--ghost btn--sm btn--block"
-          >
-            <Smartphone size={14} aria-hidden="true" />
-            <span>Guest preview</span>
           </Link>
         </div>
       </aside>
@@ -199,6 +191,8 @@ export function OrganizerShell() {
                 Offline
               </Badge>
             ) : null}
+
+            <RoleSwitcher activeRole="organizer" eventId={eventId} />
           </div>
         </header>
 

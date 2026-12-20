@@ -5,7 +5,6 @@ import {
   Pencil,
   Plus,
   RefreshCw,
-  Smartphone,
   WifiOff,
 } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -16,6 +15,7 @@ import type { WeddingEvent } from "../api/types";
 import { Badge } from "../components/Badge";
 import { BrandMark } from "../components/BrandMark";
 import { Button } from "../components/Button";
+import { RoleSwitcher } from "../components/RoleSwitcher";
 import { EmptyState, ErrorState, LoadingState } from "../components/StatePanel";
 import { WeddingFormModal } from "../features/events/WeddingFormModal";
 import { queryKeys } from "../hooks/queryKeys";
@@ -78,11 +78,8 @@ export function EventSelectorPage() {
             <BrandMark />
           </Link>
 
-          <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
-            <Link to="/guest" className="btn btn--ghost btn--sm">
-              <Smartphone size={15} aria-hidden="true" />
-              <span>Guest preview</span>
-            </Link>
+          <div className="landing-header__actions">
+            <RoleSwitcher activeRole="organizer" />
             <Button variant="primary" size="sm" onClick={() => setCreateOpen(true)}>
               <Plus size={15} aria-hidden="true" />
               <span>Create wedding</span>
@@ -96,7 +93,7 @@ export function EventSelectorPage() {
           <div className="landing-hero__copy">
             <div className="landing-eyebrow">
               <span className="landing-eyebrow__line" aria-hidden="true" />
-              <span>Wedding Seating Planner</span>
+              <span>Organizer Workspace</span>
             </div>
             <h1 className="landing-title">Every guest, seated with care.</h1>
             <p className="landing-subtitle">

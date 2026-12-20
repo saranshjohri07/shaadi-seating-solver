@@ -16,6 +16,7 @@ export function AppRouter() {
   return (
     <Routes>
       <Route path="/" element={<EventSelectorPage />} />
+      <Route path="/organizer" element={<EventSelectorPage />} />
 
       <Route path="/organizer/:eventId" element={<OrganizerShell />}>
         <Route index element={<Navigate to="overview" replace />} />
@@ -27,6 +28,7 @@ export function AppRouter() {
       </Route>
 
       <Route path="/guest" element={<GuestPortalEntryPage />} />
+      <Route path="/guest/:eventId" element={<GuestPortalEntryPage />} />
 
       <Route path="/guest/:eventId/:guestId" element={<GuestShell />}>
         <Route index element={<GuestRsvpPage />} />
