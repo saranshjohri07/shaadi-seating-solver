@@ -163,7 +163,7 @@ export function OverviewPage() {
               </div>
               <div className="kpi-card__meta tabular-nums">
                 {summary.total_guests > 0
-                  ? `${confirmedPct}% of guest list seated when planned`
+                  ? `${confirmedPct}% of guest list confirmed`
                   : "Waiting for guest responses"}
               </div>
             </article>
@@ -186,7 +186,7 @@ export function OverviewPage() {
 
             <article className="kpi-card">
               <div className="kpi-card__top">
-                <span className="kpi-card__label">Warm &amp; accessible</span>
+                <span className="kpi-card__label">Warm-zone seats</span>
                 <span className="kpi-card__icon kpi-card__icon--warning" aria-hidden="true">
                   <Flame size={16} />
                 </span>
@@ -194,12 +194,23 @@ export function OverviewPage() {
               <div className="kpi-card__value tabular-nums">
                 {formatCount(summary.warm_seats)}
               </div>
-              <div className="kpi-card__meta tabular-nums" style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
-                <Accessibility size={13} aria-hidden="true" />
-                <span>
-                  {formatCount(summary.wheelchair_spaces)} wheelchair{" "}
-                  {summary.wheelchair_spaces === 1 ? "space" : "spaces"}
+              <div className="kpi-card__meta tabular-nums">
+                Across available warm tables
+              </div>
+            </article>
+
+            <article className="kpi-card">
+              <div className="kpi-card__top">
+                <span className="kpi-card__label">Wheelchair spaces</span>
+                <span className="kpi-card__icon kpi-card__icon--info" aria-hidden="true">
+                  <Accessibility size={16} />
                 </span>
+              </div>
+              <div className="kpi-card__value tabular-nums">
+                {formatCount(summary.wheelchair_spaces)}
+              </div>
+              <div className="kpi-card__meta tabular-nums">
+                Counted within table capacity
               </div>
             </article>
           </section>
