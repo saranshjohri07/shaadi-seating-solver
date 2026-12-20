@@ -64,6 +64,7 @@ def create_job(
     reserved_plan_id: str | None = None,
     snapshot_id: str | None = None,
     status: str = QUEUED,
+    require_current_version: bool = False,
 ) -> AttributeDict:
     """Create a queued job. reserved_plan_id uses if_not_exists."""
     client = client_or_default(client)
@@ -87,6 +88,36 @@ def create_job(
     }
     if snapshot_id is not None:
         item["snapshot_id"] = snapshot_id
+
+    if require_current_version:
+        if not snapshot_id:
+            raise ValueError("A published snapshot is required")
+        item["snapshot_schema_version"] = 1
+        from app.core.dynamodb import transact_write
+        from app.core.exceptions import DomainError
+
+        try:
+            transact_write(client, [
+                {"ConditionCheck": {
+                    "TableName": settings.events_table,
+                    "Key": serialize({"pk": event_pk(event_id), "sk": "META"}),
+                    "ConditionExpression": "#version = :version",
+                    "ExpressionAttributeNames": {"#version": "version"},
+                    "ExpressionAttributeValues": serialize({":version": input_version}),
+                }},
+                {"Put": {
+                    "TableName": settings.jobs_table,
+                    "Item": serialize(item),
+                    "ConditionExpression": "attribute_not_exists(pk)",
+                }},
+            ])
+        except ClientError as exc:
+            if exc.response["Error"]["Code"] == "TransactionCanceledException":
+                from app.repositories.dynamodb_common import get_event_version
+                if get_event_version(client, event_id) != input_version:
+                    raise DomainError("Event version changed before job creation", 409) from exc
+            raise
+        return _normalize_job(AttributeDict(item))
 
     names = {
         "#status": "status",
@@ -470,3 +501,35 @@ mark_completed = mark_job_completed
 mark_stale = mark_job_stale
 mark_failed = mark_job_failed
 transition_status = transition_job
+
+
+def record_execution_arn(client=None, *, job: dict[str, Any], execution_arn: str):
+    """Record dispatch acknowledgement without changing the job lifecycle."""
+    client = client_or_default(client)
+    event_id, job_id = job["event_id"], job["job_id"]
+    try:
+        response = client.update_item(
+            TableName=settings.jobs_table,
+            Key=serialize(_job_key(event_id, job_id)),
+            UpdateExpression="SET execution_arn = :arn",
+            ConditionExpression=(
+                "attribute_exists(pk) AND attribute_not_exists(execution_arn) "
+                "AND event_id = :event AND job_id = :job "
+                "AND input_version = :version AND snapshot_id = :snapshot"
+            ),
+            ExpressionAttributeValues=serialize({
+                ":arn": execution_arn, ":event": event_id, ":job": job_id,
+                ":version": job["input_version"], ":snapshot": job["snapshot_id"],
+            }),
+            ReturnValues="ALL_NEW",
+        )
+    except ClientError as exc:
+        if not is_conditional_failure(exc):
+            raise
+        current = get_job(client, event_id, job_id)
+        if current and all(current.get(key) == job[key] for key in (
+            "event_id", "job_id", "input_version", "snapshot_id"
+        )) and current.get("execution_arn") == execution_arn:
+            return current
+        raise
+    return _normalize_job(decode_item(response["Attributes"]))

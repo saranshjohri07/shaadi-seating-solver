@@ -4,6 +4,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
 
+from app.core.config import settings
 from app.core.database import get_db
 from app.schemas.seating import (
     FinalizeRequest,
@@ -18,7 +19,7 @@ from app.schemas.seating import (
     SeatingPlanSummary,
     ValidateRequest,
 )
-from app.services import seating_service
+from app.services import dynamodb_seating_service, seating_service
 from app.services.export_service import generate_seating_csv
 from app.services.seating_service import get_job_executor
 
@@ -33,6 +34,8 @@ def validate_event(
     db: DbSession,
     payload: ValidateRequest | None = None,
 ) -> ReadinessReport:
+    if settings.persistence_backend == "dynamodb":
+        return dynamodb_seating_service.validate_event(event_id, payload)
     return seating_service.validate_event(db, event_id, payload)
 
 
@@ -47,6 +50,8 @@ def create_optimization_job(
     db: DbSession,
     executor: Annotated[Executor, Depends(get_job_executor)],
 ) -> OptimizationJobResponse:
+    if settings.persistence_backend == "dynamodb":
+        return dynamodb_seating_service.create_job(event_id, payload)
     return seating_service.create_job(db, event_id, payload, executor)
 
 
@@ -59,6 +64,8 @@ def get_optimization_job(
     job_id: str,
     db: DbSession,
 ) -> OptimizationJobResponse:
+    if settings.persistence_backend == "dynamodb":
+        return dynamodb_seating_service.get_job(event_id, job_id)
     return seating_service.get_job(db, event_id, job_id)
 
 
@@ -70,6 +77,8 @@ def list_plans(
     event_id: str,
     db: DbSession,
 ) -> list[SeatingPlanSummary]:
+    if settings.persistence_backend == "dynamodb":
+        return dynamodb_seating_service.list_plans(event_id)
     return seating_service.list_plans(db, event_id)
 
 
@@ -81,6 +90,8 @@ def get_latest_finalized_plan(
     event_id: str,
     db: DbSession,
 ) -> SeatingPlanDetail:
+    if settings.persistence_backend == "dynamodb":
+        return dynamodb_seating_service.get_latest_finalized_plan(event_id)
     return seating_service.get_latest_finalized_plan(db, event_id)
 
 
@@ -93,6 +104,8 @@ def get_plan(
     plan_id: str,
     db: DbSession,
 ) -> SeatingPlanDetail:
+    if settings.persistence_backend == "dynamodb":
+        return dynamodb_seating_service.get_plan(event_id, plan_id)
     return seating_service.get_plan(db, event_id, plan_id)
 
 
@@ -106,6 +119,8 @@ def preview_move(
     payload: MoveRequest,
     db: DbSession,
 ) -> MovePreview:
+    if settings.persistence_backend == "dynamodb":
+        return dynamodb_seating_service.preview_move(event_id, plan_id, payload)
     return seating_service.preview_move(db, event_id, plan_id, payload)
 
 
@@ -120,6 +135,8 @@ def apply_move(
     payload: MoveRequest,
     db: DbSession,
 ) -> SeatingPlanDetail:
+    if settings.persistence_backend == "dynamodb":
+        return dynamodb_seating_service.apply_move(event_id, plan_id, payload)
     return seating_service.apply_move(db, event_id, plan_id, payload)
 
 
@@ -134,6 +151,8 @@ def change_lock(
     payload: LockChangeRequest,
     db: DbSession,
 ) -> SeatingPlanDetail:
+    if settings.persistence_backend == "dynamodb":
+        return dynamodb_seating_service.change_lock(event_id, plan_id, guest_id, payload)
     return seating_service.change_lock(
         db, event_id, plan_id, guest_id, payload
     )
@@ -149,6 +168,8 @@ def finalize_plan(
     payload: FinalizeRequest,
     db: DbSession,
 ) -> SeatingPlanDetail:
+    if settings.persistence_backend == "dynamodb":
+        return dynamodb_seating_service.finalize_plan(event_id, plan_id, payload)
     return seating_service.finalize_plan(db, event_id, plan_id, payload)
 
 
@@ -162,6 +183,8 @@ def get_plan_diff(
     previous_plan_id: str,
     db: DbSession,
 ) -> PlanDiff:
+    if settings.persistence_backend == "dynamodb":
+        return dynamodb_seating_service.get_plan_diff(event_id, plan_id, previous_plan_id)
     return seating_service.get_plan_diff(
         db, event_id, plan_id, previous_plan_id
     )
@@ -180,7 +203,10 @@ def export_plan(
     Returns 404 if plan not found or cross-event.
     Returns 409 if plan is outdated, invalid, or not finalized.
     """
-    plan = seating_service.get_plan(db, event_id, plan_id)
+    if settings.persistence_backend == "dynamodb":
+        plan = dynamodb_seating_service.get_plan(event_id, plan_id)
+    else:
+        plan = seating_service.get_plan(db, event_id, plan_id)
 
     # Check plan is current (input_version matches event version)
     if plan.outdated:

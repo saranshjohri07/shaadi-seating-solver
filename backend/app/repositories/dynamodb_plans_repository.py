@@ -140,6 +140,7 @@ def stage_plan(
     preference_score: float | None = None,
     validation_report: dict[str, Any] | None = None,
     input_snapshot: dict[str, Any] | None = None,
+    snapshot_id: str | None = None,
     assignments: Sequence[Any] | Iterable[Any] = (),
     plan_id: str | None = None,
     status: str = "draft",
@@ -184,9 +185,13 @@ def stage_plan(
         or {"valid": False, "violations": []},
         "input_snapshot": input_snapshot or {},
         "chunk_count": len(chunks),
+        "assignment_count": sum(len(chunk) for chunk in chunks),
         "created_at": existing.get("created_at") if existing else now,
         "updated_at": now,
     }
+    if snapshot_id is not None:
+        meta["snapshot_id"] = snapshot_id
+        meta.pop("input_snapshot", None)
     if preference_score is not None:
         meta["preference_score"] = preference_score
     if finalized_at is not None:
@@ -342,6 +347,9 @@ def list_plan_assignments(
     client=None,
     event_id: str | None = None,
     plan_id: str | None = None,
+    *,
+    expected_chunk_count: int | None = None,
+    expected_assignment_count: int | None = None,
 ) -> list[AttributeDict]:
     """Read all PLANASSIGN chunks in six-digit chunk order."""
     client = client_or_default(client)
@@ -354,10 +362,22 @@ def list_plan_assignments(
         sk_prefix=f"PLANASSIGN#{plan_id}#",
     )
     chunks.sort(key=lambda item: item.get("sk", ""))
+    if expected_chunk_count is not None and (
+        len(chunks) != expected_chunk_count
+        or any(
+            chunk.get("sk") != plan_assignment_sk(plan_id, number)
+            or chunk.get("plan_id") != plan_id
+            or chunk.get("chunk_number") != number
+            for number, chunk in enumerate(chunks, start=1)
+        )
+    ):
+        raise ValueError("Plan assignment chunks are incomplete or invalid")
     result: list[AttributeDict] = []
     for chunk in chunks:
         for assignment in chunk.get("assignments", []):
             result.append(AttributeDict(assignment))
+    if expected_assignment_count is not None and len(result) != expected_assignment_count:
+        raise ValueError("Plan assignment count mismatch")
     return result
 
 
