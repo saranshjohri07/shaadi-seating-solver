@@ -119,6 +119,9 @@ export function GuestPortalEntryPage() {
 
   return (
     <div className="guest-portal-page">
+      <a href="#main-content" className="skip-link">
+        Skip to main content
+      </a>
       <header className="guest-topbar">
         <div className="guest-topbar__inner">
           <div className="guest-topbar__left">
@@ -156,7 +159,7 @@ export function GuestPortalEntryPage() {
             </div>
           </header>
 
-          <main className="guest-card" aria-label="Choose a guest to preview">
+          <main id="main-content" tabIndex={-1} className="guest-card" aria-label="Choose a guest to preview">
             {eventsQuery.isPending ? (
               <LoadingState label="Loading celebrations…" cards={1} />
             ) : eventsQuery.isError ? (

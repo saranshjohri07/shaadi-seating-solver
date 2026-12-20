@@ -733,16 +733,19 @@ export function VenuePage() {
                         return (
                           <tr
                             key={table.key}
-                            onClick={() => setSelectedKey(table.key)}
                             style={{
-                              cursor: "pointer",
                               backgroundColor: isSelected ? "var(--primary-soft)" : undefined,
                             }}
                           >
                             <td>
-                              <span style={{ fontWeight: 600, color: "var(--text)" }}>
+                              <button
+                                type="button"
+                                className="table-row-trigger"
+                                onClick={() => setSelectedKey(table.key)}
+                                aria-pressed={isSelected}
+                              >
                                 {table.name.trim() || "Untitled"}
-                              </span>
+                              </button>
                               {!table.table_id ? (
                                 <span style={{ marginLeft: "8px" }}>
                                   <Badge tone="gold">New</Badge>

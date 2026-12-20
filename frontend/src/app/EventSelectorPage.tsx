@@ -74,6 +74,9 @@ export function EventSelectorPage() {
 
   return (
     <div className="landing-page">
+      <a href="#main-content" className="skip-link">
+        Skip to main content
+      </a>
       <header className="landing-header">
         <div className="landing-header__inner">
           <Link to="/" aria-label="The Perfect Seat home">
@@ -113,7 +116,7 @@ export function EventSelectorPage() {
         </div>
       </section>
 
-      <main className="landing-main panel-enter">
+      <main id="main-content" tabIndex={-1} className="landing-main panel-enter">
         {isUnreachable ? (
           <div className="connection-banner" role="alert">
             <span className="connection-banner__content">

@@ -10,7 +10,7 @@ import {
   WifiOff,
   X,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useNavigate, useParams } from "react-router-dom";
 import { ApiError } from "../api/client";
 import { getEvent, listEvents } from "../api/events";
@@ -35,6 +35,8 @@ export function OrganizerShell() {
   const { eventId = "" } = useParams<{ eventId: string }>();
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement | null>(null);
+  const closeButtonRef = useRef<HTMLButtonElement | null>(null);
 
   const healthQuery = useQuery({
     queryKey: queryKeys.health,
@@ -55,14 +57,21 @@ export function OrganizerShell() {
 
   useEffect(() => {
     if (!sidebarOpen) return;
+    closeButtonRef.current?.focus({ preventScroll: true });
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setSidebarOpen(false);
+        menuButtonRef.current?.focus({ preventScroll: true });
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [sidebarOpen]);
+
+  const closeSidebar = () => {
+    setSidebarOpen(false);
+    menuButtonRef.current?.focus({ preventScroll: true });
+  };
 
   const encodedEventId = encodeURIComponent(eventId);
   const currentEvent = eventQuery.data;
@@ -76,16 +85,21 @@ export function OrganizerShell() {
 
   return (
     <div className="org-shell">
+      <a href="#main-content" className="skip-link">
+        Skip to main content
+      </a>
+
       {sidebarOpen ? (
         <button
           type="button"
           className="org-sidebar__overlay"
           aria-label="Close navigation menu"
-          onClick={() => setSidebarOpen(false)}
+          onClick={closeSidebar}
         />
       ) : null}
 
       <aside
+        id="organizer-sidebar"
         className={`org-sidebar${sidebarOpen ? " org-sidebar--open" : ""}`}
         aria-label="Organizer navigation"
       >
@@ -94,10 +108,11 @@ export function OrganizerShell() {
             <BrandMark size="sm" />
           </Link>
           <Button
+            ref={closeButtonRef}
             variant="ghost"
             size="sm"
             className="org-sidebar__close"
-            onClick={() => setSidebarOpen(false)}
+            onClick={closeSidebar}
             aria-label="Close sidebar"
           >
             <X size={18} aria-hidden="true" />
@@ -122,6 +137,29 @@ export function OrganizerShell() {
         </nav>
 
         <div className="org-sidebar__footer">
+          {allEvents.length > 1 ? (
+            <label className="org-sidebar__event-select">
+              <span className="org-nav__label" style={{ padding: 0 }}>
+                Switch wedding
+              </span>
+              <select
+                className="select-control"
+                style={{ width: "100%", maxWidth: "100%" }}
+                value={eventId}
+                onChange={(e) => handleEventSwitch(e.target.value)}
+              >
+                {!allEvents.some((item) => item.event_id === eventId) ? (
+                  <option value={eventId}>Current wedding</option>
+                ) : null}
+                {allEvents.map((item) => (
+                  <option key={item.event_id} value={item.event_id}>
+                    {item.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : null}
+
           <Link
             to="/organizer"
             onClick={() => setSidebarOpen(false)}
@@ -137,11 +175,13 @@ export function OrganizerShell() {
         <header className="org-header">
           <div className="org-header__left">
             <Button
+              ref={menuButtonRef}
               variant="ghost"
               size="sm"
               className="org-header__menu"
               onClick={() => setSidebarOpen(true)}
               aria-label="Open navigation menu"
+              aria-controls="organizer-sidebar"
               aria-expanded={sidebarOpen}
             >
               <Menu size={20} aria-hidden="true" />
@@ -202,7 +242,7 @@ export function OrganizerShell() {
           </div>
         </header>
 
-        <main className="org-content">
+        <main id="main-content" tabIndex={-1} className="org-content">
           {eventQuery.isPending ? (
             <LoadingState label="Loading wedding details…" cards={2} />
           ) : eventQuery.isError ? (

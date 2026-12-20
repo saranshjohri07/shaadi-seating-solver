@@ -105,19 +105,59 @@
 .filter-select:focus-visible,
 .input-control:focus-visible,
 .table-node:focus-visible,
+.table-card-tile:focus-visible,
+.venue-filter-pill:focus-visible,
+.venue-view-toggle__btn:focus-visible,
+.diff-filter-pill:focus-visible,
+.diff-guest-btn:focus-visible,
+.table-row-trigger:focus-visible,
+.guest-picker-row:focus-visible,
+.segmented__option:focus-visible,
+.zone-pill:focus-visible,
 .plan-chip:focus-visible,
 .guest-rsvp-option:focus-visible,
 .guest-tabs__link:focus-visible,
-.org-nav__link:focus-visible {
+.org-nav__link:focus-visible,
+.icon-btn:focus-visible,
+.btn:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
 
-/* Ensure long plan history & diff bars never cause page-level horizontal overflow at 375px */
+.table-row-trigger {
+  border: none;
+  background: transparent;
+  padding: 2px 0;
+  font-weight: 600;
+  color: var(--text);
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: rgba(101, 28, 56, 0.28);
+  text-underline-offset: 3px;
+}
+
+.table-row-trigger:hover {
+  color: var(--primary);
+  text-decoration-color: var(--primary);
+}
+
+/* Ensure long plan history, tables & diff bars never cause page-level horizontal overflow at 360px */
+.org-shell,
+.org-main-wrap,
+.org-content,
 .org-content > *,
+.landing-main,
 .landing-main > *,
-.guest-frame > * {
+.guest-portal-page,
+.guest-shell,
+.guest-frame,
+.guest-frame > *,
+.table-card,
+.venue-map,
+.diff-shell,
+.plan-history {
   min-width: 0;
+  max-width: 100%;
 }
 
 @media (max-width: 720px) {
@@ -151,11 +191,75 @@
   .page-head__actions .btn {
     flex: 1 1 auto;
   }
+
+  .overview-grid,
+  .kpi-grid,
+  .plan-checklist {
+    grid-template-columns: 1fr;
+  }
 }
 
-@media (max-width: 390px) {
+@media (max-width: 520px) {
+  .wedding-grid,
+  .form-grid-2 {
+    grid-template-columns: 1fr;
+  }
+
+  .segmented:not(.segmented--2) {
+    grid-template-columns: 1fr;
+  }
+
+  .viz-legend {
+    grid-template-columns: 1fr;
+  }
+
+  .search-wrap,
+  .guest-locator__input-wrap,
+  .venue-map__search,
+  .reflow-panel__copy,
+  .outdated-banner__body,
+  .move-preview__body {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .landing-header__inner,
+  .landing-hero__inner,
+  .landing-main,
+  .landing-footer__inner,
+  .guest-topbar__inner {
+    padding-left: var(--space-3);
+    padding-right: var(--space-3);
+  }
+
+  .card-header,
+  .card-body,
+  .guest-card,
+  .modal-header,
+  .modal-body,
+  .modal-footer {
+    padding-left: var(--space-4);
+    padding-right: var(--space-4);
+  }
+
+  .venue-grid-cards {
+    grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
+    padding: var(--space-2);
+  }
+}
+
+@media (max-width: 400px) {
   .org-content {
     padding: var(--space-3);
+  }
+
+  .org-header {
+    padding: var(--space-2) var(--space-3);
+  }
+
+  .role-switcher__option {
+    padding: 0 8px;
+    font-size: 12px;
   }
 
   .plan-chip {

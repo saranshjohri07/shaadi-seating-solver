@@ -44,6 +44,9 @@ export function GuestShell() {
 
   return (
     <div className="guest-portal-page">
+      <a href="#main-content" className="skip-link">
+        Skip to main content
+      </a>
       <header className="guest-topbar">
         <div className="guest-topbar__inner">
           <div className="guest-topbar__left">
@@ -118,7 +121,7 @@ export function GuestShell() {
             </NavLink>
           </nav>
 
-          <main>
+          <main id="main-content" tabIndex={-1}>
             {isLoading ? (
               <LoadingState label="Loading invitation details…" cards={1} />
             ) : loadError ? (

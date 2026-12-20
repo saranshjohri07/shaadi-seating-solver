@@ -334,7 +334,7 @@
 
 .table-card-tile__zone--unavailable {
   background-color: rgba(99, 93, 86, 0.14);
-  color: var(--muted);
+  color: var(--text);
 }
 
 .seat-strip {
