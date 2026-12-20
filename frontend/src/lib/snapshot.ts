@@ -1,6 +1,7 @@
 import {
   RSVPStatus,
   SolverStatus,
+  type Constraint,
   type Guest,
   type SeatingAssignment,
   type SeatingPlanDetail,
@@ -27,7 +28,93 @@ export interface SnapshotMetrics {
   assignmentsByTableId: Record<string, TableAssignedGuest[]>;
   occupiedByTableId: Record<string, number>;
   lockedCountByTableId: Record<string, number>;
+  wheelchairOccupiedByTableId: Record<string, number>;
   tableIdByGuestId: Record<string, string>;
+  violationTableIds: Set<string>;
+  violationReasonsByTableId: Record<string, string[]>;
+}
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function deriveTableViolations(
+  plan: SeatingPlanDetail,
+  tables: VenueTable[],
+  tableIdByGuestId: Record<string, string>,
+): {
+  violationTableIds: Set<string>;
+  violationReasonsByTableId: Record<string, string[]>;
+} {
+  const violationTableIds = new Set<string>();
+  const violationReasonsByTableId: Record<string, string[]> = {};
+
+  const violations = plan.validation_report?.violations ?? [];
+  if (plan.validation_report?.valid || violations.length === 0) {
+    return { violationTableIds, violationReasonsByTableId };
+  }
+
+  const constraintsById: Record<string, Constraint> = {};
+  const snapshotConstraints = Array.isArray(plan.input_snapshot?.constraints)
+    ? plan.input_snapshot.constraints
+    : [];
+  for (const constraint of snapshotConstraints) {
+    constraintsById[constraint.constraint_id] = constraint;
+  }
+
+  const sortedTablesByNameLen = [...tables].sort(
+    (a, b) => b.name.trim().length - a.name.trim().length,
+  );
+
+  const addViolationForTable = (tableId: string, reason: string) => {
+    violationTableIds.add(tableId);
+    if (!violationReasonsByTableId[tableId]) {
+      violationReasonsByTableId[tableId] = [];
+    }
+    if (!violationReasonsByTableId[tableId].includes(reason)) {
+      violationReasonsByTableId[tableId].push(reason);
+    }
+  };
+
+  for (const reason of violations) {
+    // 1. Match guest IDs referenced in parentheticals "(guest_id)" or raw IDs
+    for (const [guestId, tableId] of Object.entries(tableIdByGuestId)) {
+      if (guestId && reason.includes(guestId)) {
+        addViolationForTable(tableId, reason);
+      }
+    }
+
+    // 2. Match rule IDs ("Rule <constraint_id>") back to placed guests' tables
+    const ruleMatch = /\bRule\s+([^\s:]+)/.exec(reason);
+    if (ruleMatch?.[1]) {
+      const constraint = constraintsById[ruleMatch[1]];
+      if (constraint) {
+        for (const gid of constraint.guest_ids) {
+          const tableId = tableIdByGuestId[gid];
+          if (tableId) {
+            addViolationForTable(tableId, reason);
+          }
+        }
+      }
+    }
+
+    // 3. Match table IDs and table names directly mentioned in the violation text
+    for (const table of sortedTablesByNameLen) {
+      if (table.table_id && reason.includes(table.table_id)) {
+        addViolationForTable(table.table_id, reason);
+        continue;
+      }
+      const trimmedName = table.name.trim();
+      if (trimmedName) {
+        const nameRegex = new RegExp(`(^|[^A-Za-z0-9])${escapeRegExp(trimmedName)}([^A-Za-z0-9]|$)`, "i");
+        if (nameRegex.test(reason)) {
+          addViolationForTable(table.table_id, reason);
+        }
+      }
+    }
+  }
+
+  return { violationTableIds, violationReasonsByTableId };
 }
 
 /**
@@ -64,6 +151,7 @@ export function buildSnapshotMetrics(plan: SeatingPlanDetail): SnapshotMetrics {
   const assignmentsByTableId: Record<string, TableAssignedGuest[]> = {};
   const occupiedByTableId: Record<string, number> = {};
   const lockedCountByTableId: Record<string, number> = {};
+  const wheelchairOccupiedByTableId: Record<string, number> = {};
   const tableIdByGuestId: Record<string, string> = {};
   const distinctAssigned = new Set<string>();
   let lockedCount = 0;
@@ -72,15 +160,21 @@ export function buildSnapshotMetrics(plan: SeatingPlanDetail): SnapshotMetrics {
     distinctAssigned.add(assignment.guest_id);
     tableIdByGuestId[assignment.guest_id] = assignment.table_id;
 
+    const guest = guestById[assignment.guest_id] ?? null;
+
     if (!assignmentsByTableId[assignment.table_id]) {
       assignmentsByTableId[assignment.table_id] = [];
     }
     assignmentsByTableId[assignment.table_id].push({
       assignment,
-      guest: guestById[assignment.guest_id] ?? null,
+      guest,
     });
 
     occupiedByTableId[assignment.table_id] = (occupiedByTableId[assignment.table_id] ?? 0) + 1;
+    if (guest?.requirements.wheelchair_access) {
+      wheelchairOccupiedByTableId[assignment.table_id] =
+        (wheelchairOccupiedByTableId[assignment.table_id] ?? 0) + 1;
+    }
     if (assignment.locked) {
       lockedCount += 1;
       lockedCountByTableId[assignment.table_id] =
@@ -114,6 +208,12 @@ export function buildSnapshotMetrics(plan: SeatingPlanDetail): SnapshotMetrics {
       ? Math.round((assignedDistinctCount / availableCapacity) * 100)
       : null;
 
+  const { violationTableIds, violationReasonsByTableId } = deriveTableViolations(
+    plan,
+    snapshotTables,
+    tableIdByGuestId,
+  );
+
   return {
     tables: snapshotTables,
     mapTables,
@@ -128,7 +228,10 @@ export function buildSnapshotMetrics(plan: SeatingPlanDetail): SnapshotMetrics {
     assignmentsByTableId,
     occupiedByTableId,
     lockedCountByTableId,
+    wheelchairOccupiedByTableId,
     tableIdByGuestId,
+    violationTableIds,
+    violationReasonsByTableId,
   };
 }
 

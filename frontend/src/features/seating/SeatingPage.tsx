@@ -538,60 +538,118 @@ function SeatingWorkspace({ event }: { event: WeddingEvent }) {
         </div>
       </section>
 
-      {/* Explicit Adaptive Reflow Panel */}
+      {/* Prominent Plan Outdated Banner / Adaptive Reflow Panel */}
       {sortedPlans.length > 0 && effectiveReflowSourceId ? (
-        <section
-          className={`reflow-panel${noCurrentPlan || hasAnyOutdatedPlan ? " reflow-panel--attention" : ""}`}
-          aria-label="Adaptive reflow"
-        >
-          <div className="reflow-panel__copy">
-            <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
-              <h2 className="card-title" style={{ fontSize: "17px" }}>
-                Adaptive reflow
-              </h2>
-              {noCurrentPlan ? (
-                <Badge tone="warning">Inputs changed — update recommended</Badge>
-              ) : null}
+        noCurrentPlan || plan?.outdated ? (
+          <section
+            className="outdated-banner panel-enter"
+            role="status"
+            aria-label="Plan outdated — adaptive reflow available"
+          >
+            <div className="outdated-banner__body">
+              <span className="outdated-banner__icon" aria-hidden="true">
+                <AlertTriangle size={20} />
+              </span>
+              <div className="outdated-banner__copy">
+                <div className="outdated-banner__title-row">
+                  <h2 className="outdated-banner__title">Plan outdated — inputs changed</h2>
+                  <Badge tone="warning" className="tabular-nums">
+                    Wedding v{event.version}
+                    {plan ? ` vs. plan v${plan.input_version}` : ""}
+                  </Badge>
+                </div>
+                <p className="outdated-banner__desc">
+                  Guests, RSVPs, venue tables, or rules changed since the plan was created. Run
+                  one-click adaptive reflow to update seating for{" "}
+                  <strong className="tabular-nums">v{event.version}</strong> while preserving
+                  locks and minimizing guest movement.
+                </p>
+              </div>
             </div>
-            <p className="reflow-panel__desc">
-              Adapt seating for current wedding inputs (
-              <strong className="tabular-nums">v{event.version}</strong>) from a chosen reference
-              plan, minimizing movement for continuing guests and preserving locks.
-            </p>
-          </div>
 
-          <div className="reflow-panel__controls">
-            <label className="diff-select-label">
-              <span>Reference plan:</span>
-              <select
-                className="filter-select"
-                value={effectiveReflowSourceId}
-                onChange={(e) => setReflowSourceId(e.target.value)}
-                disabled={isBusy}
+            <div className="outdated-banner__actions">
+              <label className="diff-select-label">
+                <span>Reflow from:</span>
+                <select
+                  className="filter-select"
+                  value={effectiveReflowSourceId}
+                  onChange={(e) => setReflowSourceId(e.target.value)}
+                  disabled={isBusy}
+                >
+                  {sortedPlans.map((item) => (
+                    <option key={item.plan_id} value={item.plan_id}>
+                      v{item.input_version} • {item.status === "finalized" ? "Finalized" : "Draft"}
+                      {item.outdated ? " (Outdated)" : ""} • {item.solver_status}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <Button
+                variant="primary"
+                onClick={() => void startReflow(effectiveReflowSourceId)}
+                disabled={isBusy || !effectiveReflowSourceId}
               >
-                {sortedPlans.map((item) => (
-                  <option key={item.plan_id} value={item.plan_id}>
-                    v{item.input_version} • {item.status === "finalized" ? "Finalized" : "Draft"}
-                    {item.outdated ? " (Outdated)" : ""} • {item.solver_status}
-                  </option>
-                ))}
-              </select>
-            </label>
+                {isBusy ? (
+                  <Loader2 size={15} className="icon-spin" aria-hidden="true" />
+                ) : (
+                  <GitCompareArrows size={15} aria-hidden="true" />
+                )}
+                <span>Reflow plan now</span>
+              </Button>
+            </div>
+          </section>
+        ) : (
+          <section
+            className={`reflow-panel${hasAnyOutdatedPlan ? " reflow-panel--attention" : ""}`}
+            aria-label="Adaptive reflow"
+          >
+            <div className="reflow-panel__copy">
+              <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+                <h2 className="card-title" style={{ fontSize: "17px" }}>
+                  Adaptive reflow
+                </h2>
+              </div>
+              <p className="reflow-panel__desc">
+                Adapt seating for current wedding inputs (
+                <strong className="tabular-nums">v{event.version}</strong>) from a chosen reference
+                plan, minimizing movement for continuing guests and preserving locks.
+              </p>
+            </div>
 
-            <Button
-              variant={noCurrentPlan ? "primary" : "secondary"}
-              onClick={() => void startReflow(effectiveReflowSourceId)}
-              disabled={isBusy || !effectiveReflowSourceId}
-            >
-              {isBusy ? (
-                <Loader2 size={15} className="icon-spin" aria-hidden="true" />
-              ) : (
-                <GitCompareArrows size={15} aria-hidden="true" />
-              )}
-              <span>Run adaptive reflow</span>
-            </Button>
-          </div>
-        </section>
+            <div className="reflow-panel__controls">
+              <label className="diff-select-label">
+                <span>Reference plan:</span>
+                <select
+                  className="filter-select"
+                  value={effectiveReflowSourceId}
+                  onChange={(e) => setReflowSourceId(e.target.value)}
+                  disabled={isBusy}
+                >
+                  {sortedPlans.map((item) => (
+                    <option key={item.plan_id} value={item.plan_id}>
+                      v{item.input_version} • {item.status === "finalized" ? "Finalized" : "Draft"}
+                      {item.outdated ? " (Outdated)" : ""} • {item.solver_status}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <Button
+                variant="secondary"
+                onClick={() => void startReflow(effectiveReflowSourceId)}
+                disabled={isBusy || !effectiveReflowSourceId}
+              >
+                {isBusy ? (
+                  <Loader2 size={15} className="icon-spin" aria-hidden="true" />
+                ) : (
+                  <GitCompareArrows size={15} aria-hidden="true" />
+                )}
+                <span>Run adaptive reflow</span>
+              </Button>
+            </div>
+          </section>
+        )
       ) : null}
 
       {/* Submit Error */}
@@ -677,15 +735,28 @@ function SeatingWorkspace({ event }: { event: WeddingEvent }) {
                   <span style={{ display: "inline-flex", alignItems: "center", gap: "8px" }}>
                     <AlertTriangle size={16} aria-hidden="true" />
                     <span>
-                      <strong>Outdated plan (read-only):</strong> Generated for wedding input
-                      version <strong className="tabular-nums">v{plan.input_version}</strong>{" "}
-                      (current wedding is{" "}
-                      <strong className="tabular-nums">v{event.version}</strong>). Finalization
-                      and CSV export are disabled for outdated plans; use Adaptive reflow above to
-                      update.
+                      <strong>Outdated snapshot (read-only):</strong> Generated for input{" "}
+                      <strong className="tabular-nums">v{plan.input_version}</strong> (current
+                      wedding is <strong className="tabular-nums">v{event.version}</strong>).
+                      Finalization and CSV export are disabled until refreshed.
                     </span>
                   </span>
-                  <Badge tone="warning">Historical snapshot</Badge>
+                  <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+                    <Badge tone="warning">Historical snapshot</Badge>
+                    <Button
+                      variant="primary"
+                      size="sm"
+                      onClick={() => void startReflow(plan.plan_id)}
+                      disabled={isBusy}
+                    >
+                      {isBusy ? (
+                        <Loader2 size={14} className="icon-spin" aria-hidden="true" />
+                      ) : (
+                        <GitCompareArrows size={14} aria-hidden="true" />
+                      )}
+                      <span>Reflow this plan</span>
+                    </Button>
+                  </div>
                 </div>
               ) : isPlanFinalized ? (
                 <div className="finalized-banner" role="status">
@@ -1030,8 +1101,11 @@ function SeatingWorkspace({ event }: { event: WeddingEvent }) {
                       onSelectTable={(key) => setSelectedTableId(key)}
                       occupiedByKey={snapshotMetrics.occupiedByTableId}
                       lockedCountByKey={snapshotMetrics.lockedCountByTableId}
+                      wheelchairOccupiedByKey={snapshotMetrics.wheelchairOccupiedByTableId}
+                      violationKeys={snapshotMetrics.violationTableIds}
                       focusKey={highlightedTableId}
                       showSearch={true}
+                      showFilters={true}
                       ariaLabel="Seating plan table map"
                     />
                   </CardBody>
@@ -1046,6 +1120,11 @@ function SeatingWorkspace({ event }: { event: WeddingEvent }) {
                   }
                   familyNameById={familyNameById}
                   highlightedGuestId={highlightedGuestId}
+                  tableViolations={
+                    selectedTable
+                      ? snapshotMetrics.violationReasonsByTableId[selectedTable.table_id] ?? []
+                      : []
+                  }
                   canEditDraft={isCurrentDraft}
                   isEditBusy={lockMutation.isPending || isBusy}
                   busyLockGuestId={

@@ -1,5 +1,6 @@
 import {
   Accessibility,
+  AlertTriangle,
   ArrowRightLeft,
   Ban,
   CheckCircle2,
@@ -20,6 +21,8 @@ export interface TableInspectorProps {
   assignedGuests: TableAssignedGuest[];
   familyNameById: Record<string, string>;
   highlightedGuestId?: string | null;
+  /** Hard-constraint violation messages associated with this table. */
+  tableViolations?: string[];
   /** True only for editable current draft plans; finalized and outdated plans are read-only. */
   canEditDraft?: boolean;
   isEditBusy?: boolean;
@@ -45,6 +48,7 @@ export function TableInspector({
   assignedGuests,
   familyNameById,
   highlightedGuestId,
+  tableViolations = [],
   canEditDraft = false,
   isEditBusy = false,
   busyLockGuestId = null,
@@ -97,6 +101,20 @@ export function TableInspector({
       </div>
 
       <div className="inspector-card__body">
+        {tableViolations.length > 0 ? (
+          <div className="inline-alert inline-alert--danger" role="alert">
+            <AlertTriangle size={16} aria-hidden="true" className="inline-alert__icon" />
+            <div>
+              <strong>Hard-constraint violation</strong>
+              <ul style={{ margin: "4px 0 0", paddingLeft: "16px" }}>
+                {tableViolations.map((reason, idx) => (
+                  <li key={`${idx}-${reason}`}>{reason}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        ) : null}
+
         <div
           style={{
             display: "flex",

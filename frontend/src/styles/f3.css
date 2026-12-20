@@ -417,10 +417,80 @@
   justify-content: space-between;
   gap: var(--space-3);
   flex-wrap: wrap;
-  padding: 10px 14px;
+  padding: 12px 14px;
+  border-radius: var(--radius-control);
+  background-color: var(--warning-bg);
+  border: 1px solid rgba(138, 78, 20, 0.32);
+  color: var(--warning);
+  font-size: 13px;
+}
+
+/* Prominent Plan Outdated Banner with One-Click Reflow */
+.outdated-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-card);
+  border: 1.5px solid rgba(138, 78, 20, 0.42);
+  border-left: 5px solid var(--warning);
+  background: linear-gradient(135deg, #fdf3e1 0%, var(--surface) 100%);
+  box-shadow: var(--shadow-sm);
+}
+
+.outdated-banner__body {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  flex: 1;
+  min-width: 240px;
+}
+
+.outdated-banner__icon {
+  width: 40px;
+  height: 40px;
   border-radius: var(--radius-control);
   background-color: var(--warning-bg);
   border: 1px solid rgba(138, 78, 20, 0.28);
   color: var(--warning);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.outdated-banner__copy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.outdated-banner__title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.outdated-banner__title {
+  font-family: var(--font-display);
+  font-size: 18px;
+  line-height: 1.25;
+  color: var(--text);
+}
+
+.outdated-banner__desc {
   font-size: 13px;
+  color: var(--text);
+  line-height: 1.45;
+}
+
+.outdated-banner__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
 }
