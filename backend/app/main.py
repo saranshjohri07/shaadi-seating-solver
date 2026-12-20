@@ -13,9 +13,10 @@ from app.services import seating_service
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    init_db()
-    with SessionLocal() as db:
-        seating_service.recover_interrupted_jobs(db)
+    if settings.persistence_backend == "sqlite":
+        init_db()
+        with SessionLocal() as db:
+            seating_service.recover_interrupted_jobs(db)
     yield
 
 
