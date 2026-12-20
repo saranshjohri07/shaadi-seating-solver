@@ -32,6 +32,9 @@ SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False
 
 
 def get_db():
+    if settings.persistence_backend == "dynamodb":
+        yield None
+        return
     db = SessionLocal()
 
     try:

@@ -316,12 +316,8 @@ def _format_import_errors(errors: list[GuestImportError]) -> str:
     return "CSV validation failed: " + "; ".join(parts)
 
 
-def import_guests_service(db: Session, event_id: str, file_content: bytes) -> GuestImportResult:
-    """Import guests from CSV file. Validates all rows before persistence. Atomic batch."""
-    event = get_event(db, event_id)
-    if not event:
-        raise DomainError("Event not found", 404)
-
+def parse_guest_import(file_content: bytes, resolve_family):
+    """Validate CSV and resolve family names using the caller's backend."""
     # Decode CSV content (handle UTF-8 with BOM)
     try:
         content = file_content.decode("utf-8-sig")  # utf-8-sig handles BOM automatically
@@ -359,17 +355,22 @@ def import_guests_service(db: Session, event_id: str, file_content: bytes) -> Gu
 
     for idx, row in enumerate(rows, start=1):
         row_errors: list[GuestImportError] = []
+        if None in row or any(value is None for value in row.values()):
+            errors.append(GuestImportError(
+                row=idx, field="row", message="Incorrect number of CSV fields"
+            ))
+            continue
 
         # Parse name (required)
-        name = row.get("name", "").strip()
+        name = (row.get("name") or "").strip()
         if not name:
             row_errors.append(GuestImportError(row=idx, field="name", message="Name is required"))
 
         # Parse family_group (optional, map to family_group_id)
-        family_group_name = row.get("family_group", "").strip() or None
+        family_group_name = (row.get("family_group") or "").strip() or None
         family_group_id = None
         if family_group_name:
-            family = get_family_group_by_name(db, event_id, family_group_name)
+            family = resolve_family(family_group_name)
             if family:
                 family_group_id = family.family_group_id
             else:
@@ -442,6 +443,20 @@ def import_guests_service(db: Session, event_id: str, file_content: bytes) -> Gu
 
     if errors:
         raise DomainError(_format_import_errors(errors), 422)
+
+    return guest_data_list
+
+
+def import_guests_service(db: Session, event_id: str, file_content: bytes) -> GuestImportResult:
+    """Import guests from CSV file. Validates all rows before persistence. Atomic batch."""
+    event = get_event(db, event_id)
+    if not event:
+        raise DomainError("Event not found", 404)
+
+    guest_data_list = parse_guest_import(
+        file_content,
+        lambda name: get_family_group_by_name(db, event_id, name),
+    )
 
     # All rows valid - create guests in bulk
     guests_to_create: list[Guest] = []
