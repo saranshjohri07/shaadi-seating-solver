@@ -1,0 +1,67 @@
+/* Single source of truth for design tokens — FRONTEND_DESIGN.md */
+
+:root {
+  /* Palette */
+  --canvas: #faf7f0;
+  --surface: #fffdf8;
+  --primary: #651c38;
+  --primary-hover: #50132b;
+  --gold: #c3a572;
+  --text: #292d29;
+  --muted: #635d56;
+  --border: #e2d9ca;
+
+  /* Semantic statuses */
+  --success: #42614a;
+  --success-bg: #e7eee3;
+  --warning: #8a4e14;
+  --warning-bg: #f9e8cd;
+  --danger: #a32637;
+  --danger-bg: #f9e5e8;
+  --info: #395f83;
+  --info-bg: #e3ecf5;
+
+  /* Venue zone fills */
+  --warm-bg: #f9e2bd;
+  --normal-bg: #e4ebde;
+  --draught-bg: #e2ebf5;
+
+  /* Derived subtle tints */
+  --primary-soft: rgba(101, 28, 56, 0.08);
+  --primary-soft-strong: rgba(101, 28, 56, 0.13);
+  --gold-soft: rgba(195, 165, 114, 0.28);
+  --surface-subtle: #f5f0e6;
+  --focus-ring: rgba(101, 28, 56, 0.35);
+
+  /* Typography */
+  --font-display: Georgia, "Iowan Old Style", "Times New Roman", serif;
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  /* Spacing scale (4/8/12/16/24/32) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  /* Radii */
+  --radius-card: 12px;
+  --radius-control: 8px;
+  --radius-pill: 999px;
+
+  /* Elevation (restrained) */
+  --shadow-xs: 0 1px 2px rgba(41, 45, 41, 0.04);
+  --shadow-sm: 0 2px 8px rgba(41, 45, 41, 0.05);
+  --shadow-md: 0 8px 24px rgba(41, 45, 41, 0.08);
+
+  /* Layout */
+  --sidebar-width: 236px;
+  --header-height: 64px;
+  --guest-max-width: 430px;
+
+  /* Motion */
+  --ease-standard: cubic-bezier(0.2, 0.65, 0.3, 1);
+  --duration-fast: 140ms;
+  --duration-panel: 180ms;
+}
