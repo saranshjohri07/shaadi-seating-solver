@@ -165,22 +165,13 @@ def get_job_by_id(
     job_id: str | None = None,
     event_id: str | None = None,
 ) -> AttributeDict | None:
-    """Get a job by ID. Scans only when event_id is not supplied."""
+    """Get a job by ID with GetItem using pk=EVENT#<event_id>."""
     client = client_or_default(client)
     if job_id is None:
         raise ValueError("job_id is required")
-    if event_id is not None:
-        return get_job(client, event_id, job_id)
-    response = client.scan(
-        TableName=settings.jobs_table,
-        FilterExpression="sk = :sk",
-        ExpressionAttributeValues={":sk": {"S": job_sk(job_id)}},
-        ConsistentRead=True,
-    )
-    items = response.get("Items", [])
-    if not items:
-        return None
-    return _normalize_job(decode_item(items[0]))
+    if event_id is None:
+        raise ValueError("event_id is required")
+    return get_job(client, event_id, job_id)
 
 
 def list_jobs(client=None, event_id: str | None = None) -> list[AttributeDict]:
