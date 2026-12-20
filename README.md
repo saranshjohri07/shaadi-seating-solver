@@ -2,7 +2,7 @@
 
 **Twin Telepathy** · WeMakeDevs Winter Hacks · 17–20 December 2026
 
-**Live preview** — `https://vo0tiiqe28--shaadi-seating-solver-rkd0x9.amplify.app/` · **Demo video** — `https://www.youtube.com/watch?v=a7U8OriPt1s`
+**Live preview** — https://vo0tiiqe28--shaadi-seating-solver-rkd0x9.amplify.app/ · **Demo video** — https://www.youtube.com/watch?v=a7U8OriPt1s
 
 > Use synthetic data only. The demo API has no authentication. The Guest Portal previews a selected guest’s experience.
 
