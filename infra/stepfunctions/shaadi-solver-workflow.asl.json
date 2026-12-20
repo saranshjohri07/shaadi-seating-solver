@@ -1,5 +1,5 @@
 {
-  "Comment": "Run the shaadi-solver Lambda for one optimization job. The solver handler is idempotent and owns all DynamoDB writes.",
+  "Comment": "Run the shaadi-solver Lambda for one optimization job. The solver handler is idempotent and owns all DynamoDB writes. A task failure is caught and the queued/running job is conditionally marked failed.",
   "StartAt": "InvokeSolver",
   "TimeoutSeconds": __EXECUTION_TIMEOUT_SECONDS__,
   "States": {
@@ -31,6 +31,13 @@
           "JitterStrategy": "FULL"
         }
       ],
+      "Catch": [
+        {
+          "ErrorEquals": ["States.ALL"],
+          "ResultPath": "$.error",
+          "Next": "MarkFailed"
+        }
+      ],
       "Next": "CheckSolverResult"
     },
     "CheckSolverResult": {
@@ -54,21 +61,53 @@
       ],
       "Default": "UnexpectedSolverStatus"
     },
+    "MarkFailed": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::dynamodb:updateItem",
+      "Parameters": {
+        "TableName": "shaadi-jobs",
+        "Key": {
+          "pk": {
+            "S.$": "States.Format('EVENT#{}', $.event_id)"
+          },
+          "sk": {
+            "S.$": "States.Format('JOB#{}', $.job_id)"
+          }
+        },
+        "UpdateExpression": "SET #status = :failed, #error = :error",
+        "ConditionExpression": "#status IN (:queued, :running)",
+        "ExpressionAttributeNames": {
+          "#status": "status",
+          "#error": "error"
+        },
+        "ExpressionAttributeValues": {
+          ":failed": {"S": "failed"},
+          ":queued": {"S": "queued"},
+          ":running": {"S": "running"},
+          ":error": {"S": "Optimization job failed due to a workflow execution error"}
+        }
+      },
+      "Catch": [
+        {
+          "ErrorEquals": ["States.ALL"],
+          "ResultPath": "$.markFailedError",
+          "Next": "SolverError"
+        }
+      ],
+      "Next": "SolverError"
+    },
+    "SolverError": {
+      "Type": "Fail",
+      "Error": "SolverError",
+      "Cause": "The solver task failed. The queued/running job was conditionally marked failed; an already terminal job was left unchanged."
+    },
     "JobCompleted": {
       "Type": "Succeed",
-      "Output": {
-        "job_id.$": "$.solver.job_id",
-        "plan_id.$": "$.solver.plan_id",
-        "status.$": "$.solver.status"
-      }
+      "OutputPath": "$.solver"
     },
     "JobStale": {
       "Type": "Succeed",
-      "Output": {
-        "job_id.$": "$.solver.job_id",
-        "plan_id.$": "$.solver.plan_id",
-        "status.$": "$.solver.status"
-      }
+      "OutputPath": "$.solver"
     },
     "SolverFailed": {
       "Type": "Fail",
