@@ -1,6 +1,9 @@
 import json
 from pathlib import Path
 
+import pytest
+from botocore.exceptions import ClientError
+
 from app.core.config import settings
 from app.core.dynamodb import event_meta_sk, event_pk, serialize_item
 from app.repositories import dynamodb_jobs_repository as jobs
@@ -68,3 +71,31 @@ def test_solver_handler_loads_snapshot_table(dynamo_client):
     result = lambda_handler({"job_id": "j2", "event_id": "W001"}, None)
     assert result["status"] == "completed"
     assert result["plan_id"]
+
+
+def test_solver_handler_requires_event_id(dynamo_client):
+    with pytest.raises(ValueError, match="event is missing event_id"):
+        lambda_handler({"job_id": "j1"}, None)
+
+
+def test_solver_handler_surfaces_access_denied_on_job_lookup(monkeypatch):
+    error = ClientError(
+        {
+            "Error": {
+                "Code": "AccessDeniedException",
+                "Message": "not authorized to perform: dynamodb:GetItem",
+            }
+        },
+        "GetItem",
+    )
+
+    def deny(*args, **kwargs):
+        raise error
+
+    monkeypatch.setattr(jobs, "get_raw_item", deny)
+
+    with pytest.raises(ClientError) as excinfo:
+        lambda_handler({"job_id": "j1", "event_id": "W001"}, None)
+
+    assert excinfo.value is error
+    assert excinfo.value.response["Error"]["Code"] == "AccessDeniedException"

@@ -1,3 +1,2 @@
 # Solver Lambda v2 dependencies: same pins as the backend Lambda plus the AWS SDK.
 -r requirements-lambda.txt
-boto3==1.45.5

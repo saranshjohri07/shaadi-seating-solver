@@ -56,11 +56,10 @@ def lambda_handler(event: dict[str, Any], context: Any = None) -> dict[str, Any]
     event_id = event.get("event_id") or event.get("eventId") or event.get("eventID")
     if not job_id:
         raise ValueError("event is missing job_id")
+    if not event_id:
+        raise ValueError("event is missing event_id")
 
-    if event_id:
-        job = jobs_repo.get_job(client, event_id, job_id)
-    else:
-        job = jobs_repo.get_job_by_id(client, job_id)
+    job = jobs_repo.get_job(client, event_id, job_id)
     if job is None:
         raise ValueError(f"Job {job_id} not found")
     event_id = job["event_id"]

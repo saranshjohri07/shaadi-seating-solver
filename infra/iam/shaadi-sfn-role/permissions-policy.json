@@ -5,7 +5,16 @@
       "Sid": "InvokeSolverLambda",
       "Effect": "Allow",
       "Action": "lambda:InvokeFunction",
-      "Resource": "arn:aws:lambda:__REGION__:__ACCOUNT_ID__:function:__FUNCTION_NAME__"
+      "Resource": [
+        "arn:aws:lambda:__REGION__:__ACCOUNT_ID__:function:__FUNCTION_NAME__",
+        "arn:aws:lambda:__REGION__:__ACCOUNT_ID__:function:__FUNCTION_NAME__:*"
+      ]
+    },
+    {
+      "Sid": "UpdateJobStatus",
+      "Effect": "Allow",
+      "Action": "dynamodb:UpdateItem",
+      "Resource": "arn:aws:dynamodb:__REGION__:__ACCOUNT_ID__:table/shaadi-jobs"
     }
   ]
 }

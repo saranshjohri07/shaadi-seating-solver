@@ -1,3 +1,5 @@
+import pytest
+
 from app.core.dynamodb import deserialize_item, event_pk, job_sk
 from app.repositories import dynamodb_jobs_repository as jobs
 
@@ -83,4 +85,22 @@ def test_conditional_transitions(dynamo_client):
         dynamo_client, event_id="e1", input_version=1, request_payload={}, job_id="j2"
     )
     assert jobs.get_job(dynamo_client, "e1", "j2")["status"] == "queued"
-    assert jobs.get_job_by_id(dynamo_client, "j2")["job_id"] == "j2"
+    assert jobs.get_job_by_id(dynamo_client, "j2", event_id="e1")["job_id"] == "j2"
+
+
+def test_get_job_by_id_requires_event_id_and_uses_get_item(
+    dynamo_client, monkeypatch
+):
+    jobs.create_job(
+        dynamo_client, event_id="e1", input_version=1, request_payload={}, job_id="j3"
+    )
+
+    def fail_scan(*args, **kwargs):
+        raise AssertionError("scan must not be used")
+
+    monkeypatch.setattr(dynamo_client, "scan", fail_scan)
+
+    assert jobs.get_job_by_id(dynamo_client, "j3", event_id="e1")["job_id"] == "j3"
+    assert jobs.get_job_by_id(dynamo_client, "j3", event_id="other") is None
+    with pytest.raises(ValueError, match="event_id is required"):
+        jobs.get_job_by_id(dynamo_client, "j3")
