@@ -135,6 +135,7 @@ export function GuestTablePage() {
       <ErrorState
         title="Unable to check your table"
         message={getErrorMessage(err)}
+        error={err}
         onRetry={() => void handleRefresh()}
         retryLabel="Try again"
       />

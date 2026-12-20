@@ -34,7 +34,7 @@ import {
 import { Badge } from "../../components/Badge";
 import { Button } from "../../components/Button";
 import { CardHeader } from "../../components/Card";
-import { EmptyState, ErrorState, LoadingState } from "../../components/StatePanel";
+import { EmptyState, ErrorState, InlineErrorAlert, LoadingState } from "../../components/StatePanel";
 import { queryKeys } from "../../hooks/queryKeys";
 import { useEventInvalidation } from "../../hooks/useEventInvalidation";
 import { useToast } from "../../hooks/useToast";
@@ -310,10 +310,7 @@ export function RulesPage() {
       ) : null}
 
       {saveError ? (
-        <div className="inline-alert inline-alert--danger" role="alert">
-          <AlertTriangle size={16} aria-hidden="true" className="inline-alert__icon" />
-          <span>{saveError}</span>
-        </div>
+        <InlineErrorAlert message={saveError} error={saveMutation.error} />
       ) : null}
 
       {isLoading ? (
@@ -322,6 +319,7 @@ export function RulesPage() {
         <ErrorState
           title="Unable to load seating rules"
           message={getErrorMessage(loadError)}
+          error={loadError}
           onRetry={() => {
             void constraintsQuery.refetch();
             void guestsQuery.refetch();
@@ -453,10 +451,7 @@ export function RulesPage() {
               ) : null}
 
               {validateError ? (
-                <div className="inline-alert inline-alert--danger" role="alert">
-                  <AlertTriangle size={16} aria-hidden="true" className="inline-alert__icon" />
-                  <span>{validateError}</span>
-                </div>
+                <InlineErrorAlert message={validateError} error={validateMutation.error} />
               ) : null}
 
               {readiness ? (

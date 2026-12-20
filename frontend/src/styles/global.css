@@ -413,6 +413,12 @@ button:disabled {
   background-color: var(--danger-bg);
 }
 
+.state-panel--rate-limit {
+  border-style: solid;
+  border-color: rgba(138, 78, 20, 0.34);
+  background-color: var(--warning-bg);
+}
+
 .state-panel__icon {
   display: inline-flex;
   align-items: center;
@@ -431,6 +437,12 @@ button:disabled {
   border-color: rgba(163, 38, 55, 0.3);
 }
 
+.state-panel--rate-limit .state-panel__icon {
+  background-color: var(--surface);
+  color: var(--warning);
+  border-color: rgba(138, 78, 20, 0.35);
+}
+
 .state-panel__title {
   font-family: var(--font-display);
   font-size: 20px;
@@ -443,8 +455,15 @@ button:disabled {
   color: var(--muted);
 }
 
-.state-panel--error .state-panel__message {
+.state-panel--error .state-panel__message,
+.state-panel--rate-limit .state-panel__message {
   color: var(--text);
+}
+
+.inline-alert--warning {
+  background-color: var(--warning-bg);
+  border-color: rgba(138, 78, 20, 0.32);
+  color: var(--warning);
 }
 
 .state-panel__meta {

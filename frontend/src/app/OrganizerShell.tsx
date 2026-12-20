@@ -21,7 +21,7 @@ import { Button } from "../components/Button";
 import { RoleSwitcher } from "../components/RoleSwitcher";
 import { ErrorState, LoadingState } from "../components/StatePanel";
 import { queryKeys } from "../hooks/queryKeys";
-import { getErrorMessage } from "../lib/format";
+import { getErrorMessage, isRateLimitError } from "../lib/format";
 
 const NAV_ITEMS = [
   { key: "overview", label: "Overview", icon: LayoutDashboard },
@@ -187,9 +187,15 @@ export function OrganizerShell() {
             ) : null}
 
             {healthQuery.isError ? (
-              <Badge tone="danger" className="badge-hide-xs" icon={<WifiOff size={13} />}>
-                Offline
-              </Badge>
+              isRateLimitError(healthQuery.error) ? (
+                <Badge tone="warning" className="badge-hide-xs">
+                  Rate limited
+                </Badge>
+              ) : (
+                <Badge tone="danger" className="badge-hide-xs" icon={<WifiOff size={13} />}>
+                  Offline
+                </Badge>
+              )
             ) : null}
 
             <RoleSwitcher activeRole="organizer" eventId={eventId} />
@@ -207,6 +213,7 @@ export function OrganizerShell() {
                   : "Unable to load wedding"
               }
               message={getErrorMessage(eventQuery.error)}
+              error={eventQuery.error}
               onRetry={() => void eventQuery.refetch()}
               retryLabel="Try again"
               action={

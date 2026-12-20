@@ -219,6 +219,7 @@ export function PlanDiffComparison({
         <ErrorState
           title="Unable to load plan comparison"
           message={getErrorMessage(previousPlanQuery.error ?? diffQuery.error)}
+          error={previousPlanQuery.error ?? diffQuery.error}
           onRetry={() => {
             void previousPlanQuery.refetch();
             void diffQuery.refetch();

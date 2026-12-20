@@ -25,6 +25,7 @@ import {
   formatEventStatus,
   formatWeddingDate,
   getErrorMessage,
+  isRateLimitError,
 } from "../lib/format";
 
 function getWeddingMonogram(name: string): string {
@@ -63,7 +64,8 @@ export function EventSelectorPage() {
   }, [allEvents]);
 
   const isAllowlistFiltered = Boolean(DEMO_EVENT_ALLOWLIST);
-  const isUnreachable = healthQuery.isError && eventsQuery.isError;
+  const isRateLimited = isRateLimitError(eventsQuery.error) || isRateLimitError(healthQuery.error);
+  const isUnreachable = healthQuery.isError && eventsQuery.isError && !isRateLimited;
 
   const handleRetryAll = () => {
     void healthQuery.refetch();
@@ -171,6 +173,7 @@ export function EventSelectorPage() {
             <ErrorState
               title="We couldn't load your weddings"
               message={getErrorMessage(eventsQuery.error)}
+              error={eventsQuery.error}
               onRetry={handleRetryAll}
               retryLabel="Try again"
             />

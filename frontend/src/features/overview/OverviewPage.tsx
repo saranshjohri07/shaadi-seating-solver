@@ -128,6 +128,7 @@ export function OverviewPage() {
         <ErrorState
           title="Unable to load wedding summary"
           message={getErrorMessage(summaryQuery.error)}
+          error={summaryQuery.error}
           onRetry={() => void summaryQuery.refetch()}
           retryLabel="Try again"
         />
@@ -439,10 +440,16 @@ export function OverviewPage() {
               }
             />
             <CardBody>
-              {plansQuery.isError ? (
-                <p style={{ fontSize: "13px", color: "var(--muted)" }}>
-                  Could not check seating plan history right now.
-                </p>
+              {plansQuery.isPending ? (
+                <LoadingState label="Checking saved seating plans…" cards={1} />
+              ) : plansQuery.isError ? (
+                <ErrorState
+                  title="Unable to check seating plan history"
+                  message={getErrorMessage(plansQuery.error)}
+                  error={plansQuery.error}
+                  onRetry={() => void plansQuery.refetch()}
+                  retryLabel="Try again"
+                />
               ) : primaryPlan ? (
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "16px", flexWrap: "wrap" }}>
                   <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>

@@ -129,6 +129,7 @@ export function GuestShell() {
                     : "Unable to load invitation"
                 }
                 message={getErrorMessage(loadError)}
+                error={loadError}
                 onRetry={() => {
                   void eventQuery.refetch();
                   void guestQuery.refetch();

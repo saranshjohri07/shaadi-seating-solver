@@ -25,7 +25,7 @@ import {
 import { Badge } from "../../components/Badge";
 import { Button } from "../../components/Button";
 import { Card, CardBody, CardHeader } from "../../components/Card";
-import { EmptyState, ErrorState, LoadingState } from "../../components/StatePanel";
+import { EmptyState, ErrorState, InlineErrorAlert, LoadingState } from "../../components/StatePanel";
 import { VenueMap } from "../../components/VenueMap";
 import { queryKeys } from "../../hooks/queryKeys";
 import { useEventInvalidation } from "../../hooks/useEventInvalidation";
@@ -369,10 +369,7 @@ export function VenuePage() {
       ) : null}
 
       {saveError ? (
-        <div className="inline-alert inline-alert--danger" role="alert">
-          <AlertTriangle size={16} aria-hidden="true" className="inline-alert__icon" />
-          <span>{saveError}</span>
-        </div>
+        <InlineErrorAlert message={saveError} error={saveMutation.error} />
       ) : null}
 
       {venueQuery.isPending ? (
@@ -381,6 +378,7 @@ export function VenuePage() {
         <ErrorState
           title="Unable to load venue tables"
           message={getErrorMessage(venueQuery.error)}
+          error={venueQuery.error}
           onRetry={() => void venueQuery.refetch()}
           retryLabel="Try again"
         />

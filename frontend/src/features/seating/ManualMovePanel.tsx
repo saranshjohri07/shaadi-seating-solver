@@ -1,6 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
 import {
-  AlertTriangle,
   ArrowRight,
   ArrowRightLeft,
   CheckCircle2,
@@ -18,6 +17,7 @@ import {
 } from "../../api/types";
 import { Badge } from "../../components/Badge";
 import { Button } from "../../components/Button";
+import { InlineErrorAlert } from "../../components/StatePanel";
 import { formatCount, getErrorMessage } from "../../lib/format";
 import type { SnapshotMetrics } from "../../lib/snapshot";
 
@@ -282,10 +282,10 @@ export function ManualMovePanel({
       </div>
 
       {errorMessage ? (
-        <div className="inline-alert inline-alert--danger" role="alert">
-          <AlertTriangle size={16} aria-hidden="true" className="inline-alert__icon" />
-          <span>{errorMessage}</span>
-        </div>
+        <InlineErrorAlert
+          message={errorMessage}
+          error={previewMutation.error ?? applyMutation.error}
+        />
       ) : null}
 
       {preview ? (

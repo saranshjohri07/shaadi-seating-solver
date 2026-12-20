@@ -1,6 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
-  AlertTriangle,
   ArrowRight,
   CalendarCheck,
   CheckCircle2,
@@ -21,6 +20,7 @@ import {
 import type { GuestOutletContext } from "../../app/GuestShell";
 import { Badge } from "../../components/Badge";
 import { Button } from "../../components/Button";
+import { InlineErrorAlert } from "../../components/StatePanel";
 import { queryKeys } from "../../hooks/queryKeys";
 import { useEventInvalidation } from "../../hooks/useEventInvalidation";
 import { useToast } from "../../hooks/useToast";
@@ -265,10 +265,7 @@ function GuestRsvpForm({ eventId, guest }: GuestRsvpFormProps) {
         </div>
 
         {errorMessage ? (
-          <div className="inline-alert inline-alert--danger" role="alert">
-            <AlertTriangle size={16} aria-hidden="true" className="inline-alert__icon" />
-            <span>{errorMessage}</span>
-          </div>
+          <InlineErrorAlert message={errorMessage} error={mutation.error} />
         ) : null}
 
         {savedNotice ? (

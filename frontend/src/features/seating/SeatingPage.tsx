@@ -37,7 +37,7 @@ import { Badge } from "../../components/Badge";
 import { Button } from "../../components/Button";
 import { Card, CardBody, CardHeader } from "../../components/Card";
 import { ConfirmDialog } from "../../components/ConfirmDialog";
-import { EmptyState, ErrorState, LoadingState } from "../../components/StatePanel";
+import { EmptyState, ErrorState, InlineErrorAlert, LoadingState } from "../../components/StatePanel";
 import { VenueMap } from "../../components/VenueMap";
 import { queryKeys } from "../../hooks/queryKeys";
 import { useEventInvalidation } from "../../hooks/useEventInvalidation";
@@ -654,20 +654,10 @@ function SeatingWorkspace({ event }: { event: WeddingEvent }) {
 
       {/* Submit Error */}
       {submitError ? (
-        <div className="inline-alert inline-alert--danger" role="alert" style={{ justifyContent: "space-between" }}>
-          <div style={{ display: "flex", alignItems: "flex-start", gap: "10px" }}>
-            <AlertTriangle size={16} aria-hidden="true" className="inline-alert__icon" />
-            <span>{submitError}</span>
-          </div>
-          <button
-            type="button"
-            className="icon-btn"
-            onClick={clearSubmitError}
-            aria-label="Dismiss error"
-          >
-            <X size={15} aria-hidden="true" />
-          </button>
-        </div>
+        <InlineErrorAlert
+          message={submitError}
+          onDismiss={clearSubmitError}
+        />
       ) : null}
 
       {/* Poll Warning */}
@@ -696,6 +686,7 @@ function SeatingWorkspace({ event }: { event: WeddingEvent }) {
         <ErrorState
           title="Unable to load seating plans"
           message={getErrorMessage(plansQuery.error)}
+          error={plansQuery.error}
           onRetry={() => void plansQuery.refetch()}
           retryLabel="Try again"
         />
@@ -725,6 +716,7 @@ function SeatingWorkspace({ event }: { event: WeddingEvent }) {
             <ErrorState
               title="Unable to load seating plan details"
               message={getErrorMessage(planDetailQuery.error)}
+              error={planDetailQuery.error}
               onRetry={() => void planDetailQuery.refetch()}
               retryLabel="Try again"
             />
@@ -832,20 +824,10 @@ function SeatingWorkspace({ event }: { event: WeddingEvent }) {
               </div>
 
               {planActionError ? (
-                <div className="inline-alert inline-alert--danger" role="alert" style={{ justifyContent: "space-between" }}>
-                  <div style={{ display: "flex", alignItems: "flex-start", gap: "10px" }}>
-                    <AlertTriangle size={16} aria-hidden="true" className="inline-alert__icon" />
-                    <span>{planActionError}</span>
-                  </div>
-                  <button
-                    type="button"
-                    className="icon-btn"
-                    onClick={() => setPlanActionError(null)}
-                    aria-label="Dismiss error"
-                  >
-                    <X size={15} aria-hidden="true" />
-                  </button>
-                </div>
+                <InlineErrorAlert
+                  message={planActionError}
+                  onDismiss={() => setPlanActionError(null)}
+                />
               ) : null}
 
               {/* Before/After Comparison View */}

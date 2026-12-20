@@ -163,6 +163,7 @@ export function GuestPortalEntryPage() {
               <ErrorState
                 title="Unable to load weddings"
                 message={getErrorMessage(eventsQuery.error)}
+                error={eventsQuery.error}
                 onRetry={() => void eventsQuery.refetch()}
                 retryLabel="Try again"
               />
@@ -207,6 +208,7 @@ export function GuestPortalEntryPage() {
                   <ErrorState
                     title="Unable to load guests"
                     message={getErrorMessage(guestsQuery.error)}
+                    error={guestsQuery.error}
                     onRetry={() => void guestsQuery.refetch()}
                     retryLabel="Try again"
                   />
