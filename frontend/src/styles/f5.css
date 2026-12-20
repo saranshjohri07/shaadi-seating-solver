@@ -1,0 +1,164 @@
+/* F5 styles: Manual draft move panel, preview feedback, inspector actions, responsive polish */
+
+.move-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-card);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--gold);
+  background-color: var(--surface);
+  box-shadow: var(--shadow-xs);
+}
+
+.move-panel__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.move-panel__title-wrap {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+  flex: 1;
+}
+
+.move-panel__controls {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.move-panel__arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+.move-panel__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.move-preview {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  border-radius: var(--radius-control);
+  border: 1px solid transparent;
+  font-size: 13px;
+}
+
+.move-preview--valid {
+  background-color: var(--success-bg);
+  border-color: rgba(66, 97, 74, 0.3);
+  color: var(--text);
+}
+
+.move-preview--invalid {
+  background-color: var(--danger-bg);
+  border-color: rgba(163, 38, 55, 0.3);
+  color: var(--danger);
+}
+
+.move-preview__body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+  min-width: 220px;
+}
+
+.move-preview__violations {
+  margin: 2px 0 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.assigned-guest__actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding-top: 6px;
+  border-top: 1px solid rgba(226, 217, 202, 0.7);
+}
+
+/* Final responsive & keyboard focus polish across Organizer & Guest portals */
+.select-control:focus-visible,
+.filter-select:focus-visible,
+.input-control:focus-visible,
+.table-node:focus-visible,
+.plan-chip:focus-visible,
+.guest-rsvp-option:focus-visible,
+.guest-tabs__link:focus-visible,
+.org-nav__link:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* Ensure long plan history & diff bars never cause page-level horizontal overflow at 375px */
+.org-content > *,
+.landing-main > *,
+.guest-frame > * {
+  min-width: 0;
+}
+
+@media (max-width: 720px) {
+  .move-panel {
+    padding: var(--space-4);
+  }
+
+  .move-panel__controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .move-panel__arrow {
+    display: none;
+  }
+
+  .move-panel__actions .btn {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  .move-preview .btn {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  .page-head__actions {
+    width: 100%;
+  }
+
+  .page-head__actions .btn {
+    flex: 1 1 auto;
+  }
+}
+
+@media (max-width: 390px) {
+  .org-content {
+    padding: var(--space-3);
+  }
+
+  .plan-chip {
+    min-width: 185px;
+  }
+}
