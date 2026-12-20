@@ -3,9 +3,10 @@ from typing import Annotated
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
+from app.core.config import settings
 from app.core.database import get_db
 from app.schemas.constraint import Constraint, ConstraintReplaceItem
-from app.services import constraint_service
+from app.services import constraint_service, dynamodb_constraint_service
 
 DbSession = Annotated[Session, Depends(get_db)]
 
@@ -17,6 +18,8 @@ def get_constraints(
     event_id: str,
     db: DbSession,
 ) -> list[Constraint]:
+    if settings.persistence_backend == "dynamodb":
+        return dynamodb_constraint_service.list_constraints(event_id)
     return constraint_service.list_constraints(db, event_id)
 
 
@@ -26,4 +29,6 @@ def replace_constraints(
     payload: list[ConstraintReplaceItem],
     db: DbSession,
 ) -> list[Constraint]:
+    if settings.persistence_backend == "dynamodb":
+        return dynamodb_constraint_service.replace_constraints(event_id, payload)
     return constraint_service.replace_constraints(db, event_id, payload)

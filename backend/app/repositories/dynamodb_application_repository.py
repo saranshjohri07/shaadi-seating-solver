@@ -9,6 +9,7 @@ from botocore.exceptions import ClientError
 from app.core.config import settings
 from app.core.dynamodb import (
     batch_write_all,
+    constraint_sk,
     deserialize_item,
     event_pk,
     family_sk,
@@ -243,4 +244,24 @@ class ApplicationRepository:
                 "version": current.meta["version"] + int(bump_version),
             },
         )
+        return meta["version"]
+
+
+    def publish_rules(self, current: EventData, rules: list[Constraint]) -> int:
+        revision = str(uuid4())
+        event_id = current.meta["event_id"]
+        rows = [
+            {"PutRequest": {"Item": serialize_item({
+                **rule.model_dump(mode="json"),
+                "pk": event_pk(event_id),
+                "sk": constraint_sk(revision, rule.constraint_id),
+            })}}
+            for rule in rules
+        ]
+        if rows:
+            batch_write_all(self.client, {settings.constraints_table: rows})
+        meta = self.update_meta(current.meta, {
+            "ruleset_revision": revision,
+            "version": current.meta["version"] + 1,
+        })
         return meta["version"]

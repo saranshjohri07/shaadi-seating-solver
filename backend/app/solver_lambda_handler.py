@@ -1,8 +1,7 @@
 """AWS Lambda handler for solver jobs backed by DynamoDB.
 
-Event input: {"job_id": "...", "event_id": "..."} (the event_id may be omitted
-when the job can be resolved by ID). The handler is idempotent: a job that is
-not queued returns its current recorded state.
+Event input: job_id, event_id, snapshot_id and input_version.
+The handler is idempotent: a job that is not queued returns its recorded state.
 """
 
 from __future__ import annotations
@@ -13,6 +12,7 @@ from app.repositories import dynamodb_jobs_repository as jobs_repo
 from app.repositories import dynamodb_plans_repository as plans_repo
 from app.repositories import dynamodb_publication_repository as publication_repo
 from app.repositories import dynamodb_snapshots_repository as snapshots_repo
+from app.repositories.dynamodb_common import client_or_default, get_event_version
 from app.schemas.seating import (
     JobStatus,
     OptimizationInput,
@@ -21,6 +21,7 @@ from app.schemas.seating import (
     SolverStatus,
     ValidationReport,
 )
+from app.services.dynamodb_snapshot_service import load_snapshot
 from app.solver.optimizer import optimize_seating
 from app.solver.reflow import reflow_seating
 from app.solver.scoring import score_assignments
@@ -63,6 +64,13 @@ def lambda_handler(event: dict[str, Any], context: Any = None) -> dict[str, Any]
     if job is None:
         raise ValueError(f"Job {job_id} not found")
     event_id = job["event_id"]
+    for field in ("snapshot_id", "input_version"):
+        if field in event and event[field] != job.get(field):
+            raise ValueError("Workflow input does not match the job record")
+    if job.get("snapshot_schema_version") == 1 and any(
+        field not in event for field in ("snapshot_id", "input_version")
+    ):
+        raise ValueError("Workflow input is missing snapshot identity or version")
 
     # Idempotent entry: only a queued job may start solving.
     if job.get("status") != JobStatus.QUEUED.value:
@@ -81,12 +89,21 @@ def lambda_handler(event: dict[str, Any], context: Any = None) -> dict[str, Any]
     )
 
     try:
-        snapshot = snapshots_repo.load_snapshot(
-            client,
-            event_id,
-            job=job,
-        )
-        data = OptimizationInput.model_validate(snapshot)
+        strict_snapshot = job.get("snapshot_schema_version") == 1
+        if strict_snapshot:
+            # Use the canonical manifest-last, checksum-verifying J3 loader.
+            data = load_snapshot(event_id, job["snapshot_id"])
+        else:
+            # Retain compatibility with existing isolated legacy fixtures.
+            snapshot = snapshots_repo.load_snapshot(client, event_id, job=job)
+            data = OptimizationInput.model_validate(snapshot)
+        if data.event_id != event_id or data.event_version != job["input_version"]:
+            raise ValueError("Snapshot identity or version mismatch")
+        if strict_snapshot and data.mode.value != job["mode"]:
+            raise ValueError("Snapshot mode mismatch")
+        if get_event_version(client_or_default(client), event_id) != job["input_version"]:
+            stale = jobs_repo.mark_job_stale(client, event_id, job_id)
+            return _response(stale or jobs_repo.get_job(client, event_id, job_id) or job)
         if job.get("mode") == OptimizationMode.REFLOW.value:
             result = reflow_seating(data)
         else:
@@ -115,7 +132,8 @@ def lambda_handler(event: dict[str, Any], context: Any = None) -> dict[str, Any]
                 solver_status=result.solver_status.value,
                 preference_score=preference_score,
                 validation_report=validation.model_dump(mode="json"),
-                input_snapshot=data.model_dump(mode="json"),
+                input_snapshot=None if strict_snapshot else data.model_dump(mode="json"),
+                snapshot_id=job.get("snapshot_id") if strict_snapshot else None,
                 assignments=result.assignments,
                 status="draft",
             )
@@ -136,7 +154,13 @@ def lambda_handler(event: dict[str, Any], context: Any = None) -> dict[str, Any]
                 }
             if status == "stale":
                 return {"job_id": job_id, "plan_id": None, "status": "stale"}
-            return {"job_id": job_id, "plan_id": None, "status": status}
+            current = jobs_repo.get_job(client, event_id, job_id)
+            if current and current.get("status") in {"completed", "stale", "failed"}:
+                return _response(current)
+            failed = jobs_repo.mark_job_failed(
+                client, event_id, job_id, "Plan publication could not be confirmed"
+            )
+            return _response(failed or jobs_repo.get_job(client, event_id, job_id) or job)
 
         if result.solver_status in (
             SolverStatus.INFEASIBLE,

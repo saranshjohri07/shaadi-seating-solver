@@ -59,7 +59,7 @@
           "Next": "SolverFailed"
         }
       ],
-      "Default": "UnexpectedSolverStatus"
+      "Default": "MarkFailed"
     },
     "MarkFailed": {
       "Type": "Task",
@@ -113,11 +113,6 @@
       "Type": "Fail",
       "Error": "SolverFailed",
       "Cause": "The solver returned status failed. The job is recorded as failed in DynamoDB."
-    },
-    "UnexpectedSolverStatus": {
-      "Type": "Fail",
-      "Error": "UnexpectedSolverStatus",
-      "Cause": "The solver returned a status other than completed, stale, or failed. Check the job record in DynamoDB."
     }
   }
 }
