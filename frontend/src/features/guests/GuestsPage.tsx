@@ -505,6 +505,7 @@ export function GuestsPage() {
         open={importOpen}
         onClose={() => setImportOpen(false)}
         eventId={event.event_id}
+        families={families}
       />
 
       <ConfirmDialog

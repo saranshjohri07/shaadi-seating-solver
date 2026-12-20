@@ -6,6 +6,7 @@ export class ApiError extends Error {
   readonly detail: ErrorDetailPayload;
   readonly isNetworkError: boolean;
   readonly url: string;
+  readonly retryAfterSeconds: number | null;
 
   constructor(options: {
     status: number;
@@ -13,6 +14,7 @@ export class ApiError extends Error {
     detail?: ErrorDetailPayload;
     isNetworkError?: boolean;
     url: string;
+    retryAfterSeconds?: number | null;
   }) {
     super(options.message);
     this.name = "ApiError";
@@ -20,6 +22,7 @@ export class ApiError extends Error {
     this.detail = options.detail;
     this.isNetworkError = options.isNetworkError ?? false;
     this.url = options.url;
+    this.retryAfterSeconds = options.retryAfterSeconds ?? null;
   }
 
   get isConflict(): boolean {
@@ -104,6 +107,18 @@ export interface RequestOptions {
   headers?: HeadersInit;
 }
 
+function parseRetryAfterSeconds(header: string | null): number | null {
+  if (!header) return null;
+  const trimmed = header.trim();
+  const seconds = Number(trimmed);
+  if (Number.isFinite(seconds) && seconds >= 0) return seconds;
+  const dateMs = Date.parse(trimmed);
+  if (!Number.isNaN(dateMs)) {
+    return Math.max(0, (dateMs - Date.now()) / 1000);
+  }
+  return null;
+}
+
 async function parseErrorResponse(response: Response, url: string): Promise<ApiError> {
   const contentType = response.headers.get("content-type") ?? "";
   let body: unknown = undefined;
@@ -125,6 +140,7 @@ async function parseErrorResponse(response: Response, url: string): Promise<ApiE
     message: extracted.message,
     detail: extracted.detail,
     url,
+    retryAfterSeconds: parseRetryAfterSeconds(response.headers.get("retry-after")),
   });
 }
 
