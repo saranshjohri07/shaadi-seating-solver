@@ -11,8 +11,7 @@ export function buildGuestCsvTemplate(): string {
   return `${GUEST_CSV_HEADERS.join(",")}\r\n`;
 }
 
-export function triggerTextDownload(content: string, filename: string, mimeType = "text/csv;charset=utf-8"): void {
-  const blob = new Blob([content], { type: mimeType });
+export function triggerBlobDownload(blob: Blob, filename: string): void {
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement("a");
   anchor.href = url;
@@ -21,6 +20,11 @@ export function triggerTextDownload(content: string, filename: string, mimeType 
   anchor.click();
   document.body.removeChild(anchor);
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+export function triggerTextDownload(content: string, filename: string, mimeType = "text/csv;charset=utf-8"): void {
+  const blob = new Blob([content], { type: mimeType });
+  triggerBlobDownload(blob, filename);
 }
 
 export interface ParsedCsvErrorItem {

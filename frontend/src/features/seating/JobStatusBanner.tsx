@@ -5,7 +5,7 @@ import {
   X,
   XCircle,
 } from "lucide-react";
-import { JobStatus, type OptimizationJobResponse } from "../../api/types";
+import { JobStatus, OptimizationMode, type OptimizationJobResponse } from "../../api/types";
 import { describeSolverStatus, getSolverBadgeTone } from "../../lib/snapshot";
 import { Badge } from "../../components/Badge";
 
@@ -15,6 +15,7 @@ export interface JobStatusBannerProps {
 }
 
 export function JobStatusBanner({ job, onDismiss }: JobStatusBannerProps) {
+  const isReflow = job.mode === OptimizationMode.REFLOW;
   const isActive = job.status === JobStatus.QUEUED || job.status === JobStatus.RUNNING;
   const isCompletedWithPlan = job.status === JobStatus.COMPLETED && Boolean(job.plan_id);
   const isNoPlan = job.status === JobStatus.COMPLETED && !job.plan_id;
@@ -33,13 +34,15 @@ export function JobStatusBanner({ job, onDismiss }: JobStatusBannerProps) {
   let detail = "";
 
   if (job.status === JobStatus.QUEUED) {
-    title = "Seating generation queued";
+    title = isReflow ? "Adaptive reflow queued" : "Seating generation queued";
     detail = `Waiting to start optimization for wedding input version ${job.input_version}.`;
   } else if (job.status === JobStatus.RUNNING) {
-    title = "Generating seating plan…";
-    detail = `Solving constraints for wedding input version ${job.input_version}. Status updates automatically.`;
+    title = isReflow ? "Reflowing seating plan…" : "Generating seating plan…";
+    detail = isReflow
+      ? `Adapting seating for wedding input version ${job.input_version} while minimizing guest movement.`
+      : `Solving constraints for wedding input version ${job.input_version}. Status updates automatically.`;
   } else if (isCompletedWithPlan) {
-    title = "Seating plan generated";
+    title = isReflow ? "Reflowed seating plan ready" : "Seating plan generated";
     detail = job.solver_status
       ? describeSolverStatus(job.solver_status)
       : "A new draft seating plan is ready to inspect below.";
@@ -54,7 +57,7 @@ export function JobStatusBanner({ job, onDismiss }: JobStatusBannerProps) {
       job.error ||
       "Guest, venue, or rule inputs changed while this job was running. Review the latest state and generate again deliberately.";
   } else if (isFailed) {
-    title = "Seating generation failed";
+    title = isReflow ? "Adaptive reflow failed" : "Seating generation failed";
     detail = job.error || "The optimization job could not be completed.";
   }
 

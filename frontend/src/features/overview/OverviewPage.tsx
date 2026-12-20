@@ -324,7 +324,7 @@ export function OverviewPage() {
                   <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
                     <p style={{ fontSize: "14px", color: "var(--muted)" }}>
                       No venue tables configured yet. Set up tables, thermal zones, and wheelchair
-                      spaces in F2.
+                      spaces in Venue.
                     </p>
                     <div>
                       <Link
@@ -332,7 +332,7 @@ export function OverviewPage() {
                         className="btn btn--secondary btn--sm"
                       >
                         <Compass size={14} aria-hidden="true" />
-                        <span>View venue section</span>
+                        <span>Open venue</span>
                       </Link>
                     </div>
                   </div>

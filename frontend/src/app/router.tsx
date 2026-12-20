@@ -1,14 +1,15 @@
 import { Navigate, Route, Routes } from "react-router-dom";
+import { GuestRsvpPage } from "../features/guest/GuestRsvpPage";
+import { GuestTablePage } from "../features/guest/GuestTablePage";
 import { GuestsPage } from "../features/guests/GuestsPage";
 import { OverviewPage } from "../features/overview/OverviewPage";
 import { RulesPage } from "../features/rules/RulesPage";
+import { SeatingPage } from "../features/seating/SeatingPage";
 import { VenuePage } from "../features/venue/VenuePage";
 import { EventSelectorPage } from "./EventSelectorPage";
 import { GuestPortalEntryPage } from "./GuestPortalEntryPage";
-import { GuestSectionPage } from "./GuestSectionPage";
 import { GuestShell } from "./GuestShell";
 import { NotFoundPage } from "./NotFoundPage";
-import { OrganizerSectionPage } from "./OrganizerSectionPage";
 import { OrganizerShell } from "./OrganizerShell";
 
 export function AppRouter() {
@@ -22,14 +23,14 @@ export function AppRouter() {
         <Route path="guests" element={<GuestsPage />} />
         <Route path="venue" element={<VenuePage />} />
         <Route path="rules" element={<RulesPage />} />
-        <Route path="seating" element={<OrganizerSectionPage section="seating" />} />
+        <Route path="seating" element={<SeatingPage />} />
       </Route>
 
       <Route path="/guest" element={<GuestPortalEntryPage />} />
 
       <Route path="/guest/:eventId/:guestId" element={<GuestShell />}>
-        <Route index element={<GuestSectionPage section="rsvp" />} />
-        <Route path="table" element={<GuestSectionPage section="table" />} />
+        <Route index element={<GuestRsvpPage />} />
+        <Route path="table" element={<GuestTablePage />} />
       </Route>
 
       <Route path="*" element={<NotFoundPage />} />

@@ -531,7 +531,7 @@ export function RulesPage() {
               <p className="readiness-note">
                 <strong>Important:</strong> Passing readiness checks confirms necessary conditions
                 only — it does not guarantee the optimization solver will find a feasible seating
-                plan. Plan generation arrives in F3.
+                plan. When ready, open the <strong>Seating</strong> workspace to generate a plan.
               </p>
             </div>
           </aside>

@@ -3,10 +3,18 @@ import { ArrowLeft, CalendarCheck, MapPin, Sparkles } from "lucide-react";
 import { Link, NavLink, Outlet, useParams } from "react-router-dom";
 import { ApiError } from "../api/client";
 import { getEvent } from "../api/events";
+import { getGuest } from "../api/guests";
+import type { Guest, WeddingEvent } from "../api/types";
 import { BrandMark } from "../components/BrandMark";
 import { ErrorState, LoadingState } from "../components/StatePanel";
 import { queryKeys } from "../hooks/queryKeys";
 import { formatWeddingDate, getErrorMessage } from "../lib/format";
+
+export interface GuestOutletContext {
+  event: WeddingEvent;
+  guest: Guest;
+  guestId: string;
+}
 
 export function GuestShell() {
   const { eventId = "", guestId = "" } = useParams<{ eventId: string; guestId: string }>();
@@ -15,10 +23,21 @@ export function GuestShell() {
     queryKey: queryKeys.event(eventId),
     queryFn: ({ signal }) => getEvent(eventId, signal),
     enabled: Boolean(eventId),
+    refetchOnWindowFocus: true,
+  });
+
+  const guestQuery = useQuery({
+    queryKey: queryKeys.guest(eventId, guestId),
+    queryFn: ({ signal }) => getGuest(eventId, guestId, signal),
+    enabled: Boolean(eventId && guestId),
+    refetchOnWindowFocus: true,
   });
 
   const basePath = `/guest/${encodeURIComponent(eventId)}/${encodeURIComponent(guestId)}`;
   const event = eventQuery.data;
+  const guest = guestQuery.data;
+  const isLoading = eventQuery.isPending || guestQuery.isPending;
+  const loadError = eventQuery.error ?? guestQuery.error;
 
   return (
     <div className="guest-shell">
@@ -42,6 +61,11 @@ export function GuestShell() {
               </h1>
               {event ? (
                 <p className="guest-invitation__date">{formatWeddingDate(event.wedding_date)}</p>
+              ) : null}
+              {guest ? (
+                <p className="guest-invitation__guest">
+                  Prepared for <strong>{guest.name}</strong>
+                </p>
               ) : null}
             </div>
           </div>
@@ -70,18 +94,21 @@ export function GuestShell() {
         </nav>
 
         <main>
-          {eventQuery.isPending ? (
+          {isLoading ? (
             <LoadingState label="Loading invitation details…" cards={1} />
-          ) : eventQuery.isError ? (
+          ) : loadError ? (
             <ErrorState
               title={
-                eventQuery.error instanceof ApiError && eventQuery.error.isNotFound
-                  ? "Invitation event not found"
+                loadError instanceof ApiError && loadError.isNotFound
+                  ? "Guest invitation not found"
                   : "Unable to load invitation"
               }
-              message={getErrorMessage(eventQuery.error)}
-              meta={`Event ID: ${eventId}`}
-              onRetry={() => void eventQuery.refetch()}
+              message={getErrorMessage(loadError)}
+              onRetry={() => {
+                void eventQuery.refetch();
+                void guestQuery.refetch();
+              }}
+              retryLabel="Try again"
               action={
                 <Link to="/" className="btn btn--primary btn--touch btn--block">
                   <ArrowLeft size={16} aria-hidden="true" />
@@ -89,8 +116,8 @@ export function GuestShell() {
                 </Link>
               }
             />
-          ) : event ? (
-            <Outlet context={{ event, guestId }} />
+          ) : event && guest ? (
+            <Outlet context={{ event, guest, guestId } satisfies GuestOutletContext} />
           ) : null}
         </main>
 
@@ -98,7 +125,7 @@ export function GuestShell() {
           <div className="ornament-rule" style={{ width: "100%" }} aria-hidden="true">
             <span className="ornament-diamond" />
           </div>
-          <span>Synthetic demo preview only • No guest login or private access control</span>
+          <span>Demo guest preview on synthetic data • Not authenticated access</span>
           <Link to="/" className="btn btn--ghost btn--sm">
             <ArrowLeft size={14} aria-hidden="true" />
             <span>Back to weddings</span>
