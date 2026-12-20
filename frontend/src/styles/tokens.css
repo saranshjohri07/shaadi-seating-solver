@@ -1,49 +1,104 @@
-/* Single source of truth for design tokens — FRONTEND_DESIGN.md */
+/* Single source of truth for shared design tokens — The Perfect Seat */
 
 :root {
-  /* Palette */
+  /* Wedding-warm surface & ink palette */
   --canvas: #faf7f0;
   --surface: #fffdf8;
-  --primary: #651c38;
-  --primary-hover: #50132b;
-  --gold: #c3a572;
+  --surface-subtle: #f5f0e6;
+  --surface-inset: #f8f4ec;
+  --surface-muted: #efebe4;
   --text: #292d29;
   --muted: #635d56;
   --border: #e2d9ca;
+  --border-subtle: rgba(226, 217, 202, 0.7);
+  --border-muted: #9e968b;
+  --border-seat-empty: #b7ad9d;
+
+  /* Brand & heirloom accents */
+  --primary: #651c38;
+  --primary-hover: #50132b;
+  --primary-soft: rgba(101, 28, 56, 0.08);
+  --primary-soft-strong: rgba(101, 28, 56, 0.14);
+  --primary-border: rgba(101, 28, 56, 0.24);
+  --primary-tint-bg: #f7eff2;
+
+  --gold: #c3a572;
+  --gold-soft: rgba(195, 165, 114, 0.28);
+  --gold-glow: rgba(195, 165, 114, 0.45);
+  --gold-border: rgba(195, 165, 114, 0.55);
+
+  --on-primary: #faf7f0;
+  --on-primary-muted: rgba(250, 247, 240, 0.85);
+  --on-primary-soft: rgba(250, 247, 240, 0.14);
+  --scrim: rgba(41, 45, 41, 0.36);
 
   /* Semantic statuses */
   --success: #42614a;
   --success-bg: #e7eee3;
+  --success-border: rgba(66, 97, 74, 0.28);
+
   --warning: #8a4e14;
   --warning-bg: #f9e8cd;
+  --warning-border: rgba(138, 78, 20, 0.32);
+  --warning-accent: #d4943a;
+  --warning-surface-tint: #fdf3e1;
+  --warning-row-bg: rgba(249, 232, 205, 0.48);
+  --warning-row-hover: rgba(249, 232, 205, 0.72);
+
   --danger: #a32637;
+  --danger-hover: #841e2c;
   --danger-bg: #f9e5e8;
+  --danger-border: rgba(163, 38, 55, 0.28);
+  --danger-surface-tint: #fdf1f3;
+
   --info: #395f83;
   --info-bg: #e3ecf5;
+  --info-border: rgba(57, 95, 131, 0.28);
 
-  /* Venue zone fills */
+  /* Venue zone fills & borders */
   --warm-bg: #f9e2bd;
-  --normal-bg: #e4ebde;
-  --draught-bg: #e2ebf5;
+  --warm-surface: #fdf6ea;
+  --warm-border: #d6a45b;
 
-  /* Derived subtle tints */
-  --primary-soft: rgba(101, 28, 56, 0.08);
-  --primary-soft-strong: rgba(101, 28, 56, 0.13);
-  --gold-soft: rgba(195, 165, 114, 0.28);
-  --surface-subtle: #f5f0e6;
+  --normal-bg: #e4ebde;
+  --normal-surface: #f4f7f1;
+  --normal-border: #8ea98e;
+
+  --draught-bg: #e2ebf5;
+  --draught-surface: #f1f6fb;
+  --draught-border: #87a6c2;
+
+  /* Focus ring */
   --focus-ring: rgba(101, 28, 56, 0.35);
 
   /* Typography */
-  --font-display: Georgia, "Iowan Old Style", "Times New Roman", serif;
-  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Palatino Linotype", "Book Antiqua", Georgia, "Iowan Old Style", serif;
+  --font-body: system-ui, -apple-system, "Segoe UI", sans-serif;
 
-  /* Spacing scale (4/8/12/16/24/32) */
+  /* Unified type scale */
+  --text-2xs: 10px;
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-base: 14px;
+  --text-md: 15px;
+  --text-lg: 18px;
+  --text-xl: 21px;
+  --text-2xl: 24px;
+  --text-hero: clamp(26px, 3.2vw, 34px);
+
+  --leading-tight: 1.2;
+  --leading-snug: 1.35;
+  --leading-normal: 1.5;
+
+  /* Unified spacing scale */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
   --space-4: 16px;
   --space-5: 24px;
   --space-6: 32px;
+  --space-7: 40px;
+  --space-8: 48px;
 
   /* Radii */
   --radius-card: 12px;
@@ -58,7 +113,7 @@
   /* Layout */
   --sidebar-width: 236px;
   --header-height: 64px;
-  --guest-max-width: 430px;
+  --guest-max-width: 440px;
 
   /* Motion */
   --ease-standard: cubic-bezier(0.2, 0.65, 0.3, 1);

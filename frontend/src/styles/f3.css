@@ -21,7 +21,7 @@
   border-color: var(--primary);
   border-width: 3px;
   box-shadow:
-    0 0 0 5px rgba(195, 165, 114, 0.45),
+    0 0 0 5px var(--gold-glow),
     0 8px 22px rgba(101, 28, 56, 0.22);
   z-index: 7;
 }
@@ -103,22 +103,22 @@
 }
 
 .job-banner--active {
-  border-color: rgba(101, 28, 56, 0.28);
-  background: linear-gradient(135deg, var(--surface) 0%, #f7eff2 100%);
+  border-color: var(--primary-border);
+  background: linear-gradient(135deg, var(--surface) 0%, var(--primary-tint-bg) 100%);
 }
 
 .job-banner--completed {
-  border-color: rgba(66, 97, 74, 0.3);
+  border-color: var(--success-border);
   background-color: var(--success-bg);
 }
 
 .job-banner--noplan {
-  border-color: rgba(138, 78, 20, 0.32);
+  border-color: var(--warning-border);
   background-color: var(--warning-bg);
 }
 
 .job-banner--failed {
-  border-color: rgba(163, 38, 55, 0.32);
+  border-color: var(--danger-border);
   background-color: var(--danger-bg);
 }
 
@@ -434,16 +434,16 @@
   flex-wrap: wrap;
   padding: var(--space-4) var(--space-5);
   border-radius: var(--radius-card);
-  border: 1.5px solid rgba(138, 78, 20, 0.42);
+  border: 1.5px solid var(--warning-border);
   border-left: 5px solid var(--warning);
-  background: linear-gradient(135deg, #fdf3e1 0%, var(--surface) 100%);
+  background: linear-gradient(135deg, var(--warning-surface-tint) 0%, var(--surface) 100%);
   box-shadow: var(--shadow-sm);
 }
 
 .outdated-banner__body {
   display: flex;
   align-items: flex-start;
-  gap: 12px;
+  gap: var(--space-3);
   flex: 1;
   min-width: 240px;
 }
@@ -453,7 +453,7 @@
   height: 40px;
   border-radius: var(--radius-control);
   background-color: var(--warning-bg);
-  border: 1px solid rgba(138, 78, 20, 0.28);
+  border: 1px solid var(--warning-border);
   color: var(--warning);
   display: inline-flex;
   align-items: center;
@@ -464,28 +464,28 @@
 .outdated-banner__copy {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--space-1);
   min-width: 0;
 }
 
 .outdated-banner__title-row {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   flex-wrap: wrap;
 }
 
 .outdated-banner__title {
   font-family: var(--font-display);
-  font-size: 18px;
-  line-height: 1.25;
+  font-size: var(--text-lg);
+  line-height: var(--leading-tight);
   color: var(--text);
 }
 
 .outdated-banner__desc {
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--text);
-  line-height: 1.45;
+  line-height: var(--leading-normal);
 }
 
 .outdated-banner__actions {

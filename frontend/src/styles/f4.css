@@ -152,7 +152,7 @@
 
 .reflow-panel--attention {
   border-left-color: var(--warning);
-  background: linear-gradient(135deg, var(--surface) 0%, #fcf4e6 100%);
+  background: linear-gradient(135deg, var(--surface) 0%, var(--warning-surface-tint) 100%);
 }
 
 .reflow-panel__copy {
@@ -323,7 +323,7 @@
   border-radius: var(--radius-control);
   background-color: var(--success-bg);
   color: var(--success);
-  border: 1px solid rgba(66, 97, 74, 0.24);
+  border: 1px solid var(--success-border);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -332,28 +332,28 @@
 
 .diff-stability-hero__title {
   font-family: var(--font-display);
-  font-size: 18px;
+  font-size: var(--text-lg);
   font-weight: 600;
-  line-height: 1.3;
+  line-height: var(--leading-snug);
   color: var(--text);
 }
 
 .diff-stability-hero__sub {
   margin-top: 2px;
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--muted);
 }
 
 .diff-stability-hero__kpis {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-2);
   flex-wrap: wrap;
 }
 
 .diff-stability-bar {
   width: 100%;
-  height: 12px;
+  height: var(--space-3);
   border-radius: var(--radius-pill);
   background-color: var(--surface);
   border: 1px solid var(--border);
@@ -369,13 +369,13 @@
 
 .diff-stability-bar__moved {
   height: 100%;
-  background-color: #d4943a;
+  background-color: var(--warning-accent);
   transition: width 260ms var(--ease-standard);
 }
 
 /* Highlighted moved/new/dropped rows in comparison table */
 .diff-row--moved {
-  background-color: rgba(249, 232, 205, 0.48);
+  background-color: var(--warning-row-bg);
 }
 
 .diff-row--moved td:first-child {
@@ -383,7 +383,7 @@
 }
 
 .diff-row--moved:hover {
-  background-color: rgba(249, 232, 205, 0.72) !important;
+  background-color: var(--warning-row-hover) !important;
 }
 
 .diff-row--new td:first-child {
