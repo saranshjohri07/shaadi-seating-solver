@@ -124,7 +124,7 @@ export function OverviewPage() {
 
       {summaryQuery.isPending ? (
         <LoadingState label="Loading wedding summary…" cards={4} />
-      ) : summaryQuery.isError ? (
+      ) : summaryQuery.isError && !summaryQuery.data ? (
         <ErrorState
           title="Unable to load wedding summary"
           message={getErrorMessage(summaryQuery.error)}
@@ -442,7 +442,7 @@ export function OverviewPage() {
             <CardBody>
               {plansQuery.isPending ? (
                 <LoadingState label="Checking saved seating plans…" cards={1} />
-              ) : plansQuery.isError ? (
+              ) : plansQuery.isError && !plansQuery.data ? (
                 <ErrorState
                   title="Unable to check seating plan history"
                   message={getErrorMessage(plansQuery.error)}

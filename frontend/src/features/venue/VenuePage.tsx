@@ -1,4 +1,4 @@
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Accessibility,
   AlertTriangle,
@@ -110,6 +110,7 @@ function zoneLabel(zone: Zone): string {
 
 export function VenuePage() {
   const event = useOutletContext<WeddingEvent>();
+  const queryClient = useQueryClient();
   const { pushToast } = useToast();
   const { invalidateAfterVenueMutation } = useEventInvalidation();
   const newKeyCounter = useRef(1);
@@ -247,7 +248,8 @@ export function VenuePage() {
       } else {
         setSelectedKey(saved[0]?.table_id ?? null);
       }
-      await invalidateAfterVenueMutation(event.event_id);
+      queryClient.setQueryData(queryKeys.venue(event.event_id), saved);
+      void invalidateAfterVenueMutation(event.event_id).catch(() => {});
       pushToast(`Venue saved (${formatCount(saved.length)} ${saved.length === 1 ? "table" : "tables"}).`, "success");
     },
     onError: (err) => {
@@ -374,7 +376,7 @@ export function VenuePage() {
 
       {venueQuery.isPending ? (
         <LoadingState label="Loading venue tables…" cards={3} />
-      ) : venueQuery.isError ? (
+      ) : venueQuery.isError && !venueQuery.data ? (
         <ErrorState
           title="Unable to load venue tables"
           message={getErrorMessage(venueQuery.error)}

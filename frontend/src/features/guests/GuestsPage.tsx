@@ -314,7 +314,7 @@ export function GuestsPage() {
 
       {guestsQuery.isPending ? (
         <LoadingState label="Loading guests…" cards={3} />
-      ) : guestsQuery.isError ? (
+      ) : guestsQuery.isError && !guestsQuery.data ? (
         <ErrorState
           title="Unable to load guests"
           message={getErrorMessage(guestsQuery.error)}

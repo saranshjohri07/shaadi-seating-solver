@@ -159,6 +159,78 @@ function wrapNetworkError(error: unknown, url: string): ApiError {
   });
 }
 
+// ---- Concurrency limiter (~4 in flight) ----
+const MAX_CONCURRENT_REQUESTS = 4;
+let inFlightRequestCount = 0;
+const requestSlotWaiters: Array<() => void> = [];
+
+function acquireRequestSlot(): Promise<void> {
+  if (inFlightRequestCount < MAX_CONCURRENT_REQUESTS) {
+    inFlightRequestCount += 1;
+    return Promise.resolve();
+  }
+  return new Promise((resolve) => {
+    requestSlotWaiters.push(() => {
+      inFlightRequestCount += 1;
+      resolve();
+    });
+  });
+}
+
+function releaseRequestSlot(): void {
+  inFlightRequestCount = Math.max(0, inFlightRequestCount - 1);
+  const next = requestSlotWaiters.shift();
+  if (next) next();
+}
+
+function sleepWithAbort(ms: number, signal?: AbortSignal): Promise<void> {
+  return new Promise((resolve, reject) => {
+    if (signal?.aborted) {
+      reject(new DOMException("Aborted", "AbortError"));
+      return;
+    }
+    const timer = window.setTimeout(resolve, ms);
+    if (signal) {
+      const onAbort = () => {
+        window.clearTimeout(timer);
+        reject(new DOMException("Aborted", "AbortError"));
+      };
+      signal.addEventListener("abort", onAbort, { once: true });
+    }
+  });
+}
+
+const IDEMPOTENT_METHODS = new Set(["GET", "PUT", "DELETE", "HEAD", "OPTIONS"]);
+const RETRYABLE_STATUSES = new Set([429, 503]);
+const MAX_REQUEST_ATTEMPTS = 4;
+const RATE_LIMIT_BASE_DELAY_MS = 500;
+const RATE_LIMIT_MAX_DELAY_MS = 10_000;
+
+function computeRetryDelayMs(attempt: number, retryAfterSeconds: number | null): number {
+  if (retryAfterSeconds !== null) {
+    return Math.min(RATE_LIMIT_MAX_DELAY_MS, Math.max(0, retryAfterSeconds * 1000));
+  }
+  const exponential = RATE_LIMIT_BASE_DELAY_MS * 2 ** attempt;
+  const jitter = Math.floor(Math.random() * 150);
+  return Math.min(RATE_LIMIT_MAX_DELAY_MS, exponential + jitter);
+}
+
+function isIdempotentMethod(method: string): boolean {
+  return IDEMPOTENT_METHODS.has(method.toUpperCase());
+}
+
+async function performFetch(
+  url: string,
+  init: RequestInit,
+): Promise<Response> {
+  await acquireRequestSlot();
+  try {
+    return await fetch(url, init);
+  } finally {
+    releaseRequestSlot();
+  }
+}
+
 export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const { method = "GET", body, query, signal, headers: extraHeaders } = options;
   const url = buildApiUrl(path, query);
@@ -167,45 +239,61 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
 
   let requestBody: BodyInit | undefined = undefined;
   if (body instanceof FormData) {
-    // Let the browser set the multipart boundary automatically.
     requestBody = body;
   } else if (body !== undefined) {
     headers.set("Content-Type", "application/json");
     requestBody = JSON.stringify(body);
   }
 
-  let response: Response;
-  try {
-    response = await fetch(url, {
-      method,
-      headers,
-      body: requestBody,
-      signal,
-    });
-  } catch (error) {
-    throw wrapNetworkError(error, url);
+  const init: RequestInit = {
+    method,
+    headers,
+    body: requestBody,
+    signal,
+  };
+
+  const idempotent = isIdempotentMethod(method);
+
+  let lastError: ApiError | null = null;
+  for (let attempt = 0; attempt < MAX_REQUEST_ATTEMPTS; attempt += 1) {
+    if (attempt > 0 && lastError) {
+      const delay = computeRetryDelayMs(attempt - 1, lastError.retryAfterSeconds);
+      await sleepWithAbort(delay, signal);
+    }
+
+    let response: Response;
+    try {
+      response = await performFetch(url, init);
+    } catch (error) {
+      throw wrapNetworkError(error, url);
+    }
+
+    if (response.ok) {
+      if (response.status === 204) {
+        return undefined as T;
+      }
+      const contentType = response.headers.get("content-type") ?? "";
+      if (!contentType.includes("application/json")) {
+        const text = await response.text();
+        throw new ApiError({
+          status: response.status,
+          message: "Expected a JSON response from the server.",
+          detail: text,
+          url,
+        });
+      }
+      return (await response.json()) as T;
+    }
+
+    const apiErr = await parseErrorResponse(response, url);
+    if (idempotent && RETRYABLE_STATUSES.has(apiErr.status) && attempt < MAX_REQUEST_ATTEMPTS - 1) {
+      lastError = apiErr;
+      continue;
+    }
+    throw apiErr;
   }
 
-  if (!response.ok) {
-    throw await parseErrorResponse(response, url);
-  }
-
-  if (response.status === 204) {
-    return undefined as T;
-  }
-
-  const contentType = response.headers.get("content-type") ?? "";
-  if (!contentType.includes("application/json")) {
-    const text = await response.text();
-    throw new ApiError({
-      status: response.status,
-      message: "Expected a JSON response from the server.",
-      detail: text,
-      url,
-    });
-  }
-
-  return (await response.json()) as T;
+  throw lastError ?? new ApiError({ status: 0, message: "Request failed.", url });
 }
 
 export interface BlobDownloadResult {
@@ -233,25 +321,42 @@ export async function apiDownloadBlob(
   signal?: AbortSignal,
 ): Promise<BlobDownloadResult> {
   const url = buildApiUrl(path);
-  let response: Response;
-  try {
-    response = await fetch(url, {
-      method: "GET",
-      headers: { Accept: "text/csv, */*" },
-      signal,
-    });
-  } catch (error) {
-    throw wrapNetworkError(error, url);
+  const init: RequestInit = {
+    method: "GET",
+    headers: { Accept: "text/csv, */*" },
+    signal,
+  };
+
+  let lastError: ApiError | null = null;
+  for (let attempt = 0; attempt < MAX_REQUEST_ATTEMPTS; attempt += 1) {
+    if (attempt > 0 && lastError) {
+      const delay = computeRetryDelayMs(attempt - 1, lastError.retryAfterSeconds);
+      await sleepWithAbort(delay, signal);
+    }
+
+    let response: Response;
+    try {
+      response = await performFetch(url, init);
+    } catch (error) {
+      throw wrapNetworkError(error, url);
+    }
+
+    if (response.ok) {
+      const blob = await response.blob();
+      const filename = parseFilenameFromDisposition(
+        response.headers.get("content-disposition"),
+        fallbackFilename,
+      );
+      return { blob, filename };
+    }
+
+    const apiErr = await parseErrorResponse(response, url);
+    if (RETRYABLE_STATUSES.has(apiErr.status) && attempt < MAX_REQUEST_ATTEMPTS - 1) {
+      lastError = apiErr;
+      continue;
+    }
+    throw apiErr;
   }
 
-  if (!response.ok) {
-    throw await parseErrorResponse(response, url);
-  }
-
-  const blob = await response.blob();
-  const filename = parseFilenameFromDisposition(
-    response.headers.get("content-disposition"),
-    fallbackFilename,
-  );
-  return { blob, filename };
+  throw lastError ?? new ApiError({ status: 0, message: "Request failed.", url });
 }

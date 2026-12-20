@@ -12,6 +12,7 @@ export const queryKeys = {
   guest: (eventId: string, guestId: string) => ["events", eventId, "guests", guestId] as const,
   venue: (eventId: string) => ["events", eventId, "venue"] as const,
   constraints: (eventId: string) => ["events", eventId, "constraints"] as const,
+  readiness: (eventId: string, version: number) => ["events", eventId, "readiness", version] as const,
   job: (eventId: string, jobId: string) => ["events", eventId, "jobs", jobId] as const,
   plans: (eventId: string) => ["events", eventId, "plans"] as const,
   plan: (eventId: string, planId: string) => ["events", eventId, "plans", planId] as const,
